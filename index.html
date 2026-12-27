@@ -1512,7 +1512,20 @@ function renderAll(root){let list=sorted(records).filter(r=>(selectedCategory===
 
 function splitStatLabels(value){
  const parts=Array.isArray(value)?value:[value];
- const labels=parts.flatMap(part=>String(part??'').normalize('NFKC').split(/[、，,;；|·\\/／\\s]+/));
+ const labels=parts.flatMap(part=>String(part??'').normalize('NFKC').split(/[、，,;；|·\/／]+/));
+ const seen=new Set(),result=[];
+ labels.forEach(label=>{
+  const clean=String(label).trim().replace(/^#+/,'');
+  if(!clean)return;
+  const key=normalizeSearchText(clean);
+  if(!key||seen.has(key))return;
+  seen.add(key);result.push(clean);
+ });
+ return result;
+}
+function splitTagLabels(value){
+ const parts=Array.isArray(value)?value:[value];
+ const labels=parts.flatMap(part=>String(part??'').normalize('NFKC').split(/[、，,;；|·\/／\s]+/));
  const seen=new Set(),result=[];
  labels.forEach(label=>{
   const clean=String(label).trim().replace(/^#+/,'');
@@ -1530,7 +1543,7 @@ function aggregateStatRows(list,kind){
   let values=[];
   if(kind==='country')values=splitStatLabels(r.country);
   else if(kind==='category')values=[String(r.category||'未分类').trim()].filter(Boolean);
-  else if(kind==='tag')values=splitStatLabels(r.tags);
+  else if(kind==='tag')values=splitTagLabels(r.tags);
   [...new Set(values)].forEach(name=>counts.set(name,(counts.get(name)||0)+1));
  });
  return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-CN'));
@@ -1545,7 +1558,7 @@ function statsMetric(label,value,note){
 function statRecordMatches(r,kind,value){
  if(kind==='country')return splitStatLabels(r.country).includes(value);
  if(kind==='category')return String(r.category||'未分类').trim()===value;
- if(kind==='tag')return splitStatLabels(r.tags).includes(value);
+ if(kind==='tag')return splitTagLabels(r.tags).includes(value);
  return false;
 }
 function bindResultGrid(panel){
