@@ -1278,7 +1278,7 @@ const worldCountryIndex=[
  {name:'新西兰',aliases:['新西兰','New Zealand'],lat:-41.0,lon:174.0,region:'大洋洲'}
 ];
 function normalizeCountryName(value){
- return String(value||'').trim().toLocaleLowerCase().replace(/[\\s·._-]/g,'').replace(/[（(].*?[）)]/g,'');
+ return String(value||'').trim().toLocaleLowerCase().replace(/[\s·._-]/g,'').replace(/[（(].*?[）)]/g,'');
 }
 function resolveWorldCountry(value){
  const key=normalizeCountryName(value);
