@@ -343,6 +343,179 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
  .projector-reel,.spotlight-beam,.projector-lens:after,.poster-card.selected,.spotlight-info{animation:none!important}
 }
 
+
+/* ===== One-viewport cinema layout + full-width projector cone ===== */
+.projector-beam-wide{display:none}
+@media(min-width:1000px) and (min-height:680px){
+ body.cinema-fit{overflow:hidden}
+ body.cinema-fit .app-shell{height:calc(100vh - 78px);min-height:0}
+ body.cinema-fit .sidebar{height:calc(100vh - 78px);min-height:0}
+ body.cinema-fit .main{
+   height:calc(100vh - 78px);
+   min-height:0;
+   padding:clamp(8px,1.2vh,15px) clamp(22px,3vw,46px) 8px;
+   display:flex;
+   flex-direction:column;
+   overflow:hidden;
+ }
+ body.cinema-fit #pageContent{
+   height:100%;
+   min-height:0;
+   display:flex;
+   flex-direction:column;
+ }
+ body.cinema-fit .page-head{
+   flex:0 0 auto;
+   min-height:42px;
+   align-items:center;
+   margin-bottom:7px;
+   gap:12px;
+ }
+ body.cinema-fit .page-title{font-size:clamp(30px,2.7vw,42px);margin:0 0 3px}
+ body.cinema-fit .page-subtitle{font-size:9px;letter-spacing:.16em}
+ body.cinema-fit .page-tools{gap:8px}
+ body.cinema-fit .search-input,
+ body.cinema-fit .sort-select{padding:8px 11px;font-size:10px}
+ body.cinema-fit .summary-row{
+   flex:0 0 auto;
+   margin:4px 0 5px;
+   gap:17px;
+   font-size:10px;
+ }
+ body.cinema-fit .summary-num{font-size:17px}
+ body.cinema-fit .example-banner{
+   flex:0 0 auto;
+   margin:3px 0 2px;
+   min-height:25px;
+   padding:4px 10px;
+   font-size:9px;
+ }
+ body.cinema-fit .category-row{
+   flex:0 0 auto;
+   margin:5px 0 7px;
+   gap:6px;
+ }
+ body.cinema-fit .filter-chip{padding:5px 9px;font-size:9px}
+ body.cinema-fit .carousel-wrap{
+   flex:1 1 auto;
+   min-height:0;
+   display:flex;
+   flex-direction:column;
+   max-width:1420px;
+   width:100%;
+   padding:0;
+   overflow:visible;
+ }
+ body.cinema-fit .spotlight-info{
+   z-index:10;
+   flex:0 0 auto;
+   min-height:0;
+   max-height:clamp(112px,17vh,154px);
+   margin:0 6% -12px;
+   padding:8px clamp(14px,2vw,24px);
+   grid-template-columns:clamp(64px,6.3vw,88px) minmax(0,1fr);
+   gap:clamp(12px,1.6vw,22px);
+   overflow:hidden;
+   background:linear-gradient(110deg,rgba(69,47,35,.38),rgba(25,17,19,.42));
+   border-color:rgba(255,221,164,.48);
+   box-shadow:0 18px 50px rgba(0,0,0,.32),0 0 24px rgba(255,204,125,.10),inset 0 0 0 4px rgba(255,226,180,.055);
+ }
+ body.cinema-fit .spotlight-cover{
+   width:100%;
+   height:auto;
+   aspect-ratio:2/2.9;
+   max-height:clamp(94px,14.6vh,132px);
+ }
+ body.cinema-fit .spotlight-title{
+   font-size:clamp(22px,2.1vw,31px);
+   margin:3px 0 5px;
+   line-height:1.15;
+ }
+ body.cinema-fit .spotlight-eyebrow{font-size:8px}
+ body.cinema-fit .spotlight-meta{font-size:9px;gap:5px 11px}
+ body.cinema-fit .spotlight-stars{font-size:12px}
+ body.cinema-fit .spotlight-description{display:none}
+ body.cinema-fit .spotlight-info .open-detail{margin-top:6px;padding:5px 10px;font-size:9px}
+ body.cinema-fit .carousel-stage{
+   flex:1 1 auto;
+   min-height:245px;
+   height:auto;
+   margin:0;
+   overflow:hidden;
+   background:
+    radial-gradient(ellipse at 50% 40%,rgba(235,187,116,.12),transparent 35%),
+    linear-gradient(180deg,rgba(10,5,9,.02),rgba(8,4,8,.12) 58%,rgba(8,4,8,.74));
+ }
+ body.cinema-fit .carousel-stage .spotlight-beam{display:none}
+ body.cinema-fit .poster-card{
+   top:51%;
+   width:clamp(158px,12.2vw,198px);
+   height:auto;
+   aspect-ratio:2/2.9;
+ }
+ body.cinema-fit .poster-card.selected{
+   filter:brightness(1.36) saturate(1.12);
+ }
+ body.cinema-fit .poster-card:not(.selected){
+   filter:brightness(var(--brightness)) saturate(.42);
+ }
+ body.cinema-fit .projector-beam-wide{
+   display:block;
+   position:absolute;
+   z-index:8;
+   pointer-events:none;
+   top:0;
+   bottom:74px;
+   left:calc(50% + clamp(40px,4.2vw,68px));
+   width:min(108%,1320px);
+   transform:translateX(-50%);
+   clip-path:polygon(0 0,100% 0,56% 100%,44% 100%);
+   background:
+     radial-gradient(ellipse at 50% 3%,rgba(255,239,204,.56),rgba(255,218,157,.28) 37%,rgba(232,175,104,.13) 66%,transparent 100%),
+     linear-gradient(180deg,rgba(255,235,190,.22),rgba(255,205,132,.07));
+   filter:blur(12px);
+   opacity:.86;
+   mix-blend-mode:screen;
+   animation:projector-beam-flicker 2.4s ease-in-out infinite;
+ }
+ body[data-theme="dark"].cinema-fit .projector-beam-wide{
+   opacity:1;
+   filter:blur(9px) brightness(1.38);
+   background:
+     radial-gradient(ellipse at 50% 3%,rgba(255,243,211,.70),rgba(255,218,157,.34) 37%,rgba(232,175,104,.17) 66%,transparent 100%),
+     linear-gradient(180deg,rgba(255,235,190,.27),rgba(255,205,132,.09));
+ }
+ body.cinema-fit .projector-machine{
+   z-index:16;
+   left:calc(50% + clamp(0px,1.5vw,22px));
+   bottom:32px;
+   transform:translateX(-50%) scale(clamp(.70,.82vw,.9));
+   transform-origin:bottom center;
+ }
+ body.cinema-fit .carousel-footer{
+   flex:0 0 17px;
+   height:17px;
+   margin:0;
+   font-size:8px;
+   letter-spacing:.13em;
+ }
+ body.cinema-fit .carousel-arrows{
+   flex:0 0 27px;
+   margin:0;
+   align-items:center;
+ }
+ body.cinema-fit .arrow-btn{width:25px;height:25px}
+}
+
+
+@media(max-width:999px){
+ .carousel-wrap{position:relative}
+ .spotlight-info{margin-left:3%;margin-right:3%}
+ .carousel-stage{height:clamp(390px,62vh,560px)}
+ .projector-machine{z-index:35;bottom:8px}
+ .spotlight-beam{width:88%;left:calc(50% + 26px);height:98%;top:-3%;opacity:.82}
+}
+
 </style>
 </head>
 <body class="intro-active">
@@ -461,12 +634,12 @@ function coverHTML(r){if(r.poster)return `<div class="grid-cover" style="--poste
 function stars(n){return '★'.repeat(Math.max(0,Math.min(5,Number(n)||0)))+'<span style="opacity:.22">'+'★'.repeat(5-Math.max(0,Math.min(5,Number(n)||0)))+'</span>'}
 function buildStats(list){return {count:list.length,minutes:list.reduce((a,r)=>a+totalMinutes(r),0),rating:list.length?list.reduce((a,r)=>a+Number(r.rating||0),0)/list.length:0}}
 function matchesSearch(r,q){const needle=String(q||'').trim().toLocaleLowerCase();if(!needle)return true;const hay=[r.title,r.country,r.category,r.releaseYear,r.watchedYear,...(Array.isArray(r.tags)?r.tags:[])].join(' ').toLocaleLowerCase();return hay.includes(needle)}
-function render(){renderSidebar();const root=$('pageContent');if(view==='year')renderYear(root);else if(view==='all')renderAll(root);else renderStats(root);}
+function render(){document.body.classList.toggle('cinema-fit',view==='year');renderSidebar();const root=$('pageContent');if(view==='year')renderYear(root);else if(view==='all')renderAll(root);else renderStats(root);}
 function renderYear(root){const all=sorted(yearRecords(currentYear));const filtered=all.filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue));const stats=buildStats(filtered);selectedIndex=Math.max(0,Math.min(selectedIndex,filtered.length-1));const sel=filtered[selectedIndex];root.innerHTML=`<div class="page-head"><div><h1 class="page-title">${currentYear}</h1><div class="page-subtitle">这一年，留在记忆里的故事。</div></div><div class="page-tools"><input class="search-input" id="inlineSearch" placeholder="搜索作品 / 国家" value="${escapeHtml(searchValue)}"/><select class="sort-select" id="sortSelect"><option value="country-year">排序：国家 / 出品年份 ↑</option><option value="release-asc">排序：出品年份 ↑</option><option value="release-desc">排序：出品年份 ↓</option><option value="rating">排序：个人评分 ↓</option><option value="added">排序：最近添加</option></select></div></div>
 <div class="summary-row"><div class="summary-item"><span class="summary-num">${stats.count}</span> 部作品</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${hoursLabel(stats.minutes)}</span> 观影时长</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${stats.rating?stats.rating.toFixed(1):'—'}</span> 平均评分</div></div>
 ${records.some(r=>r.demo)?`<div class="example-banner"><span>当前包含用于展示功能的示例作品。你可以直接添加自己的条目，也可以清除示例内容。</span><button id="clearDemo">清除示例记录</button></div>`:''}
 <div class="category-row">${categories.map(c=>`<button class="filter-chip ${selectedCategory===c?'active':''}" data-cat="${c}">${c}</button>`).join('')}</div>
-${filtered.length?`<div class="carousel-wrap"><div class="spotlight-info">
+${filtered.length?`<div class="carousel-wrap"><div class="projector-beam-wide" aria-hidden="true"></div><div class="spotlight-info">
 <div class="spotlight-cover">${posterHTML(sel)}</div>
 <div class="spotlight-copy">
 <div class="spotlight-eyebrow">正在放映 · ${currentYear} 年度档案</div>
@@ -476,13 +649,14 @@ ${filtered.length?`<div class="carousel-wrap"><div class="spotlight-info">
 <button class="open-detail" id="openSelected">查看档案与观后感 ↗</button>
 </div></div>
 <div class="carousel-stage" id="carouselStage" tabindex="0" aria-label="作品海报轮播，使用鼠标滚轮或方向键浏览"><div class="theater-seats" aria-hidden="true"></div><div class="spotlight-beam" aria-hidden="true"></div>${filtered.map((r,i)=>{const off=i-selectedIndex;const visible=Math.abs(off)<=3;const scale=off===0?1:Math.max(.68,1-Math.abs(off)*.095);return visible?`<div class="poster-card ${off===0?'selected':''}" data-index="${i}" style="--offset:${off};--scale:${scale};--opacity:${off===0?1:Math.max(.24,.50-Math.abs(off)*.075)};--z:${20-Math.abs(off)};--brightness:${off===0?1.25:Math.max(.18,.34-Math.abs(off)*.045)}">${posterHTML(r)}<div class="poster-reflection">${posterHTML(r)}</div></div>`:''}).join('')}
+</div>
 <div class="projector-machine" aria-hidden="true">
  <div class="projector-reel projector-reel-left"><i></i></div>
  <div class="projector-reel projector-reel-right"><i></i></div>
  <div class="projector-body"><span class="projector-window"></span><span class="projector-knob"></span><span class="projector-grill"></span></div>
  <div class="projector-lens"><i></i></div>
  <div class="projector-neck"></div><div class="projector-foot"></div>
-</div></div>
+</div>
 <div class="carousel-footer"><span class="footer-line"></span><span>滚动或使用方向键切换影片 · 点击海报查看详情</span><span class="footer-line"></span></div><div class="carousel-arrows"><button class="arrow-btn" id="prevBtn" aria-label="上一部" ${selectedIndex===0?'disabled':''}>‹</button><button class="arrow-btn" id="nextBtn" aria-label="下一部" ${selectedIndex>=filtered.length-1?'disabled':''}>›</button></div></div>`:`<div class="empty-state"><h3>${searchValue?'没有找到匹配的作品':'这一年，还没有故事被收录'}</h3><p>${searchValue?'尝试其他作品名称或国家。':'从一部电影、一集电视剧开始，慢慢建立属于自己的年度观影档案。'}</p><button class="primary-btn" id="emptyAdd">＋ 添加第一部作品</button></div>`}
 `;
  const ss=$('sortSelect');if(ss)ss.value=settings.sort;
