@@ -895,7 +895,6 @@ body.atlas-view{color-scheme:dark;--bg:#090b11;--bg2:#0e111a;--panel:#121622;--p
 </div><div class="form-foot"><small>* 必填信息。观后感可在作品详情页随时补充。</small><div class="form-buttons"><button type="button" class="cancel-btn" id="formCancel">取消</button><button type="submit" class="save-btn">保存到档案</button></div></div></form></div></div>
 <div class="modal-backdrop" id="reviewBackdrop" role="dialog" aria-modal="true" aria-label="编辑观后感"><div class="modal note-editor"><button class="modal-close" id="reviewClose" aria-label="关闭">×</button><h2 class="form-title" style="margin-bottom:7px">写下观影之后</h2><div class="form-sub">A NOTE TO YOUR FUTURE SELF</div><textarea id="reviewInput" placeholder="那些画面、台词、情绪，或只有自己才懂的瞬间……"></textarea><div class="form-foot"><small>不限字数 · 自动保存到本地档案</small><div class="form-buttons"><button class="cancel-btn" id="reviewCancel">取消</button><button class="save-btn" id="reviewSave">保存便签</button></div></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="./world-atlas.js?v=2"></script>
 <script src="./world-globe.js?v=1"></script>
 <script>
 (()=>{
@@ -1423,21 +1422,6 @@ function resolveWorldCountry(value){
  return worldCountryIndex.find(item=>item.aliases.some(alias=>normalizeCountryName(alias)===key))||null;
 }
 
-function projectAtlasPoint(lon,lat){
- const l=lon*Math.PI/180,p=Math.max(-89.999,Math.min(89.999,lat))*Math.PI/180;
- let theta;
- if(Math.abs(p)>1.569)theta=Math.sign(p)*Math.PI/2;
- else{
-  theta=p;const target=Math.PI*Math.sin(p);
-  for(let i=0;i<12;i++){
-   const f=2*theta+Math.sin(2*theta)-target,df=2+2*Math.cos(2*theta);
-   if(Math.abs(df)<1e-10)break;
-   const step=f/df;theta-=step;if(Math.abs(step)<1e-11)break;
-  }
- }
- const x=(2*Math.SQRT2/Math.PI)*l*Math.cos(theta),y=Math.SQRT2*Math.sin(theta);
- return [800+x*280,435-y*280];
-}
 function featureMatchesCountry(feature,rawName){
  const resolved=resolveWorldCountry(rawName);
  const aliases=resolved?resolved.aliases:[rawName];
@@ -1629,12 +1613,7 @@ function renderMap(root){
   const radius=(3.2+Math.min(6.5,Math.sqrt(row.count)*1.35)).toFixed(1);
   return '<g class="world-dot" tabindex="0" role="button" aria-label="'+escapeHtml(row.name+'，'+row.count+' 部作品')+'" data-map-country="'+escapeHtml(row.name)+'"><circle class="world-dot-halo" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(Number(radius)*3.0).toFixed(1)+'"/><circle class="world-dot-glow" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(Number(radius)*2.0).toFixed(1)+'"/><circle class="world-dot-core" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+radius+'"/><circle class="world-dot-center" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.1"/><title>'+escapeHtml(row.name+' · '+row.count+' 部')+'</title></g>';
  }).join('');
- const atlas=Array.isArray(window.ESCAPIST_WORLD_ATLAS)?window.ESCAPIST_WORLD_ATLAS:[];
  const globeFeatures=(Array.isArray(window.ESCAPIST_GLOBE_DATA)?window.ESCAPIST_GLOBE_DATA:[]).map(feature=>{const row=allCountryRows.find(item=>featureMatchesCountry(feature,item.name));return row?{...feature,row}:null}).filter(Boolean);
- const mapPaths=atlas.map(feature=>{
-  const active=allCountryRows.some(row=>featureMatchesCountry(feature,row.name));
-  return '<path class="atlas-country'+(active?' active':'')+'" data-atlas-name="'+escapeHtml(feature.nameEn||feature.name)+'" data-atlas-iso="'+escapeHtml(feature.iso||'')+'" d="'+feature.d+'" fill-rule="evenodd"><title>'+escapeHtml(feature.nameEn||feature.name)+'</title></path>';
- }).join('');
  const countryList=mapped.map(row=>{
   const width=(row.count/maxCount*100).toFixed(1);
   return '<button class="map-country-chip" type="button" data-map-country="'+escapeHtml(row.name)+'"><span><span>'+escapeHtml(row.name)+'</span><span class="map-country-bar"><span style="width:'+width+'%"></span></span></span><strong>'+row.count+' 部</strong></button>';
