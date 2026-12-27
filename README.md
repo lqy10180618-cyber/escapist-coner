@@ -30,11 +30,13 @@
 
 ## GitHub Pages 部署
 
-1. 将 `index.html`、`world-globe.js`、`journal-cover.js` 和 `README.md` 放在仓库根目录（不要放进子文件夹）。
+1. 将 `index.html`、`journal-cover.js` 和 `README.md` 放在仓库根目录（不要放进子文件夹）。
 2. 打开仓库的 **Settings → Pages**。
 3. 在 **Build and deployment** 中选择 **Deploy from a branch**。
 4. Branch 选择 `main`，目录选择 `/(root)`，保存。
 5. 等待 **Actions** 中的 `pages build and deployment` 工作流完成，再通过 Pages 页面提供的 **Visit site** 打开网站。
+
+3D 地球数据已内嵌在 `index.html` 中，网页无需单独请求地图脚本文件；`world-globe.js` 保留为独立源数据副本。
 
 ## 重要的数据说明
 
@@ -42,4 +44,4 @@ GitHub Pages 只负责托管网页文件，不会自动把网页中的观影记�
 
 ## 更新网站
 
-以后更新网站时，若网页代码、3D 地球数据或手账封面素材有更新，请将新版 `index.html`、`world-globe.js` 和 `journal-cover.js` 一并放在仓库根目录，提交到 `main` 分支即可。`README.md` 可以一并保留或更新。
+以后更新网站时，若网页代码或手账封面素材有更新，请将新版 `index.html`、`journal-cover.js` 放在仓库根目录，提交到 `main` 分支即可。若更新 3D 地球数据，需要同时更新 `index.html` 内嵌的地图数据。`README.md` 可以一并保留或更新。
