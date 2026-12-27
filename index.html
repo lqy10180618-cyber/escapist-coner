@@ -985,6 +985,47 @@ body.atlas-view .atlas-page .map-results .stats-result-head span{color:#c4a987}
 body.atlas-view .atlas-globe-actions .globe-hud-reset:hover{background:#69402d;color:#fff0cf;border-color:#d9b77f}
 body.atlas-view .atlas-globe-foot{background:rgba(32,14,10,.16)}
 
+
+/* Black atlas background with the original blue-violet interface palette. */
+body.atlas-view{
+ color-scheme:dark;
+ --bg:#07080d;--bg2:#0e111b;--panel:#121725;--panel2:#1a2030;
+ --line:rgba(214,221,245,.10);--line2:rgba(214,221,245,.17);
+ --text:#eef0f7;--muted:#949bad;--faint:#697186;
+ --accent:#a6a6ff;--accent2:#7d83e8;--gold:#e9c37b;
+ --shadow:0 25px 80px rgba(0,0,0,.45);
+ background:#050609;
+}
+body.atlas-view .app-shell,body.atlas-view .main{background:#050609}
+body.atlas-view .atlas-globe-panel{
+ background:radial-gradient(ellipse at 50% 54%,rgba(91,100,177,.18),transparent 52%),linear-gradient(155deg,#111827,#090d16);
+ border-color:rgba(171,178,255,.18);
+}
+body.atlas-view .atlas-globe-panel:before{background:linear-gradient(120deg,transparent 28%,rgba(166,166,255,.035) 50%,transparent 72%)}
+body.atlas-view .atlas-country-panel,body.atlas-view .atlas-note-panel{background:linear-gradient(145deg,#121725,#0d111b);border-color:rgba(171,178,255,.16)}
+body.atlas-view .atlas-country-panel .map-country-chip{background:#0d111b;border-color:rgba(171,178,255,.15);color:#aeb5c8}
+body.atlas-view .atlas-country-panel .map-country-chip:hover,body.atlas-view .atlas-country-panel .map-country-chip.active{border-color:rgba(166,166,255,.52);color:#f1f1ff;background:rgba(112,117,218,.16)}
+body.atlas-view .atlas-country-panel .map-country-chip strong{color:#b6adff}
+body.atlas-view .atlas-country-panel .map-country-bar{background:#20283a}
+body.atlas-view .atlas-country-panel .map-country-bar span{background:linear-gradient(90deg,#646dca,#b6adff)}
+body.atlas-view .atlas-note-divider{background:rgba(214,221,245,.13)}
+body.atlas-view .atlas-region-line{color:#b6adff}
+body.atlas-view .atlas-live-dot{background:#a6a6ff;box-shadow:0 0 10px rgba(166,166,255,.65)}
+body.atlas-view .atlas-globe-actions .globe-hud-reset{background:#1a2030;border-color:rgba(171,178,255,.24);color:#c4c8dc}
+body.atlas-view .atlas-globe-actions .globe-hud-reset:hover{background:#292d4a;color:#fff;border-color:#a6a6ff}
+body.atlas-view .globe-top-label,body.atlas-view .globe-bottom-label{color:#8d96b0}
+body.atlas-view .globe-top-label span,body.atlas-view .globe-bottom-label span{color:#a6a6ff}
+body.atlas-view .atlas-globe-foot{border-color:rgba(214,221,245,.13);color:#949bad;background:rgba(8,11,19,.12)}
+body.atlas-view .atlas-globe-foot b{color:#eef0f7}
+body.atlas-view .atlas-page .map-unmatched{background:#0e111b;border-color:rgba(171,178,255,.16)}
+body.atlas-view .atlas-page .map-unmatched-title{color:#c0b7e4}
+body.atlas-view .atlas-page .map-unmatched-copy{color:#858da4}
+body.atlas-view .atlas-page .map-results{background:linear-gradient(145deg,#121725,#0d111b);border-color:rgba(166,166,255,.24)}
+body.atlas-view .atlas-page .map-results .stats-result-head h3{color:#eef0f7}
+body.atlas-view .atlas-page .map-results .stats-result-head span{color:#949bad}
+body.atlas-view .atlas-eyebrow span,body.atlas-view .atlas-section-kicker,body.atlas-view .atlas-head-stat strong small{color:#9b9fdf}
+body.atlas-view .atlas-globe-panel .atlas-globe-coordinate{color:#7b86a4}
+
 </style>
 </head>
 <body class="intro-active">
@@ -1109,7 +1150,15 @@ function posterHTML(r,extra=''){if(r.poster)return `<div class="poster-face" sty
 function coverHTML(r){if(r.poster)return `<div class="grid-cover" style="--poster-bg:#111"><img src="${r.poster}" alt="" style="width:100%;height:100%;object-fit:cover"/></div>`;return `<div class="grid-cover" style="--poster-bg:${palette[(r.art??r.releaseYear)%palette.length][0]}">${posterHTML(r)}</div>`}
 function stars(n){return '★'.repeat(Math.max(0,Math.min(5,Number(n)||0)))+'<span style="opacity:.22">'+'★'.repeat(5-Math.max(0,Math.min(5,Number(n)||0)))+'</span>'}
 function buildStats(list){return {count:list.length,minutes:list.reduce((a,r)=>a+totalMinutes(r),0),rating:list.length?list.reduce((a,r)=>a+Number(r.rating||0),0)/list.length:0}}
-function matchesSearch(r,q){const needle=String(q||'').trim().toLocaleLowerCase();if(!needle)return true;const hay=[r.title,r.country,r.category,r.releaseYear,r.watchedYear,...(Array.isArray(r.tags)?r.tags:[])].join(' ').toLocaleLowerCase();return hay.includes(needle)}
+function normalizeSearchText(value){
+ return String(value??'').normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+}
+function searchTerms(value){return normalizeSearchText(value).split(' ').filter(Boolean)}
+function matchesSearch(r,q){
+ const terms=searchTerms(q);if(!terms.length)return true;
+ const hay=normalizeSearchText([r.title,r.country,r.category,r.releaseYear,r.watchedYear,r.review,...(Array.isArray(r.tags)?r.tags:[])].join(' '));
+ return terms.every(term=>hay.includes(term));
+}
 
 let journalFlipBusy=false;
 async function turnJournalRecord(direction){
@@ -1165,9 +1214,8 @@ async function turnJournalRecord(direction){
  setTimeout(finishTurn,980);
 }
 
-function normalizeJournalSearchText(value){
- return String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim();
-}
+function normalizeJournalSearchText(value){return normalizeSearchText(value)}
+
 function journalRecords(){
  const needle=normalizeJournalSearchText(journalSearch);
  const ordered=records.map((record,index)=>({record,index,stamp:Date.parse(record.createdAt||record.updatedAt||'')||0}))
@@ -1362,18 +1410,12 @@ $('journalOpenButton')?.addEventListener('click',()=>{journalOpened=true;journal
  root.innerHTML=`<div class="journal-workspace">
   <div class="journal-toolbar">
    <div class="journal-toolbar-title"><button class="journal-close-book" id="journalCloseBook">‹ 合上手记</button><div><h1>观影手记</h1><p>每部作品，一页记忆 · 按记录时间收藏</p></div></div>
-   <div class="journal-tools"><input id="journalSearchInput" class="journal-search" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="搜索影片名称、国家或感想…" value="${escapeHtml(journalSearch)}"/><select id="journalOrderSelect" class="journal-order"><option value="oldest">按记录顺序：最早 → 最新</option><option value="newest">按记录顺序：最新 → 最早</option></select></div>
+   <div class="journal-tools"><input id="journalSearchInput" class="journal-search" type="text" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="搜索影片名称、国家或感想…" value="${escapeHtml(journalSearch)}"/><select id="journalOrderSelect" class="journal-order"><option value="oldest">按记录顺序：最早 → 最新</option><option value="newest">按记录顺序：最新 → 最早</option></select></div>
   </div>
   <div id="journalDynamicResults"></div>
  </div>`;
  const search=$('journalSearchInput');
- if(search){
-  let composing=false;
-  const update=()=>{journalSearch=search.value;journalIndex=0;renderJournalResultArea()};
-  search.addEventListener('compositionstart',()=>{composing=true});
-  search.addEventListener('compositionend',()=>{composing=false;update()});
-  search.addEventListener('input',e=>{journalSearch=search.value;if(composing||e.isComposing)return;journalIndex=0;renderJournalResultArea()});
- }
+ bindJournalSearch(search);
  const order=$('journalOrderSelect');
  if(order){order.value=journalOrder;order.addEventListener('change',e=>{journalOrder=e.target.value;journalIndex=0;renderJournalResultArea()})}
  $('journalCloseBook')?.addEventListener('click',()=>{journalOpened=false;journalSpreadHasBeenShown=false;render()});
@@ -1381,7 +1423,7 @@ $('journalOpenButton')?.addEventListener('click',()=>{journalOpened=true;journal
  if(journalCurrentRecordId)journalSpreadHasBeenShown=true;
 }
 function render(){document.body.classList.toggle('cinema-fit',view==='year');document.body.classList.toggle('atlas-view',view==='map');renderSidebar();const root=$('pageContent');if(view==='year')renderYear(root);else if(view==='all')renderAll(root);else if(view==='journal')renderJournal(root);else if(view==='map')renderMap(root);else renderStats(root);}
-function renderYear(root){const all=sorted(yearRecords(currentYear));const filtered=all.filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue));const stats=buildStats(filtered);selectedIndex=Math.max(0,Math.min(selectedIndex,filtered.length-1));const sel=filtered[selectedIndex];root.innerHTML=`<div class="page-head"><div><h1 class="page-title">${currentYear}</h1><div class="page-subtitle">这一年，留在记忆里的故事。</div></div><div class="page-tools"><input class="search-input" id="inlineSearch" placeholder="搜索作品 / 国家" value="${escapeHtml(searchValue)}"/><select class="sort-select" id="sortSelect"><option value="country-year">排序：国家 / 出品年份 ↑</option><option value="release-asc">排序：出品年份 ↑</option><option value="release-desc">排序：出品年份 ↓</option><option value="rating">排序：个人评分 ↓</option><option value="added">排序：最近添加</option></select></div></div>
+function renderYear(root){const all=sorted(yearRecords(currentYear));const filtered=all.filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue));const stats=buildStats(filtered);selectedIndex=Math.max(0,Math.min(selectedIndex,filtered.length-1));const sel=filtered[selectedIndex];root.innerHTML=`<div class="page-head"><div><h1 class="page-title">${currentYear}</h1><div class="page-subtitle">这一年，留在记忆里的故事。</div></div><div class="page-tools"><input class="search-input" id="inlineSearch" type="text" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="搜索作品 / 国家" value="${escapeHtml(searchValue)}"/><select class="sort-select" id="sortSelect"><option value="country-year">排序：国家 / 出品年份 ↑</option><option value="release-asc">排序：出品年份 ↑</option><option value="release-desc">排序：出品年份 ↓</option><option value="rating">排序：个人评分 ↓</option><option value="added">排序：最近添加</option></select></div></div>
 <div class="summary-row"><div class="summary-item"><span class="summary-num">${stats.count}</span> 部作品</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${hoursLabel(stats.minutes)}</span> 观影时长</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${stats.rating?stats.rating.toFixed(1):'—'}</span> 平均评分</div></div>
 ${records.some(r=>r.demo)?`<div class="example-banner"><span>当前包含用于展示功能的示例作品。你可以直接添加自己的条目，也可以清除示例内容。</span><button id="clearDemo">清除示例记录</button></div>`:''}
 <div class="category-row">${categories.map(c=>`<button class="filter-chip ${selectedCategory===c?'active':''}" data-cat="${c}">${c}</button>`).join('')}</div>
@@ -1407,16 +1449,63 @@ ${filtered.length?`<div class="carousel-wrap"><div class="projector-beam-wide" a
 `;
  const ss=$('sortSelect');if(ss)ss.value=settings.sort;
  root.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{selectedCategory=b.dataset.cat;selectedIndex=0;render()}));
- const se=$('inlineSearch');if(se){se.addEventListener('input',e=>{searchValue=e.target.value;selectedIndex=0;renderDebounced()});se.addEventListener('keydown',e=>{if(e.key==='Escape'){searchValue='';render()}})}
+ bindPageSearch($('inlineSearch'));
  if(ss)ss.addEventListener('change',async e=>{await saveSetting('sort',e.target.value);selectedIndex=0;render()});
  $('clearDemo')?.addEventListener('click',async()=>{if(!confirm('清除所有示例作品？不会影响你自己添加的记录。'))return;records=records.filter(r=>!r.demo);await saveAll();render();toast('示例记录已清除')});
  $('carouselStage')?.addEventListener('wheel',onWheel,{passive:false});$('carouselStage')?.addEventListener('keydown',onCarouselKey);$('carouselStage')?.querySelectorAll('[data-index]').forEach(c=>c.addEventListener('click',()=>{const i=Number(c.dataset.index);if(i===selectedIndex)openDetail(filtered[i]);else{selectedIndex=i;playProjectorSound();render()}}));
  $('prevBtn')?.addEventListener('click',()=>moveSelection(-1));$('nextBtn')?.addEventListener('click',()=>moveSelection(1));$('openSelected')?.addEventListener('click',()=>sel&&openDetail(sel));$('emptyAdd')?.addEventListener('click',()=>openForm());root.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{const r=records.find(x=>x.id===el.dataset.id);if(r)openDetail(r)}));root.querySelectorAll('[data-delete-id]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();const r=records.find(x=>x.id===b.dataset.deleteId);if(!r)return;if(!confirm(`确定删除《${r.title}》及其观后感吗？此操作无法撤销。`))return;await deleteRecord(r.id);render();toast('影音档案已删除')}));
 }
-let searchTimer;function renderDebounced(){const active=document.activeElement,inputId=active?.id||'',start=typeof active?.selectionStart==='number'?active.selectionStart:null,end=typeof active?.selectionEnd==='number'?active.selectionEnd:null;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{render();const restored=$(inputId);if(restored){restored.focus({preventScroll:true});if(start!==null&&typeof restored.setSelectionRange==='function')restored.setSelectionRange(start,end??start)}},180)}let wheelTimer=0;function onWheel(e){e.preventDefault();const now=Date.now();if(now-wheelTimer<230)return;wheelTimer=now;moveSelection((Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)>0?1:-1)}function onCarouselKey(e){if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();moveSelection(1)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();moveSelection(-1)}if(e.key==='Enter'){const r=sorted(yearRecords(currentYear)).filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue))[selectedIndex];if(r)openDetail(r)}}function moveSelection(d){const n=sorted(yearRecords(currentYear)).filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue)).length;const next=Math.max(0,Math.min(n-1,selectedIndex+d));if(next!==selectedIndex){selectedIndex=next;playProjectorSound();render()}}
+function bindImeSearch(input,onCommit,onEscape){
+ if(!input)return;
+ let composing=false,timer=0;
+ const schedule=()=>{
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+   if(composing||!input.isConnected)return;
+   onCommit(input.value);
+  },140);
+ };
+ input.addEventListener('compositionstart',()=>{composing=true;clearTimeout(timer)});
+ input.addEventListener('compositionend',()=>{composing=false;schedule()});
+ input.addEventListener('input',event=>{if(composing||event.isComposing)return;schedule()});
+ input.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+   event.preventDefault();clearTimeout(timer);composing=false;onEscape?.();
+  }
+ });
+}
+function bindPageSearch(input){
+ if(!input)return;
+ bindImeSearch(input,value=>{
+  if(!input.isConnected)return;
+  const id=input.id;
+  const start=typeof input.selectionStart==='number'?input.selectionStart:value.length;
+  const end=typeof input.selectionEnd==='number'?input.selectionEnd:start;
+  searchValue=value;selectedIndex=0;render();
+  const restored=$(id);
+  if(restored){
+   restored.focus({preventScroll:true});
+   if(typeof restored.setSelectionRange==='function')restored.setSelectionRange(start,end);
+  }
+ },()=>{
+  searchValue='';selectedIndex=0;render();
+  $(input.id)?.focus({preventScroll:true});
+ });
+}
+function bindJournalSearch(input){
+ if(!input)return;
+ bindImeSearch(input,value=>{
+  if(!input.isConnected)return;
+  journalSearch=value;journalIndex=0;renderJournalResultArea();
+ },()=>{
+  journalSearch='';journalIndex=0;renderJournalResultArea();
+  input.focus({preventScroll:true});
+ });
+}
+let wheelTimer=0;function onWheel(e){e.preventDefault();const now=Date.now();if(now-wheelTimer<230)return;wheelTimer=now;moveSelection((Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)>0?1:-1)}function onCarouselKey(e){if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();moveSelection(1)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();moveSelection(-1)}if(e.key==='Enter'){const r=sorted(yearRecords(currentYear)).filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue))[selectedIndex];if(r)openDetail(r)}}function moveSelection(d){const n=sorted(yearRecords(currentYear)).filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue)).length;const next=Math.max(0,Math.min(n-1,selectedIndex+d));if(next!==selectedIndex){selectedIndex=next;playProjectorSound();render()}}
 function gridItem(r){return `<div class="grid-item" data-id="${escapeHtml(r.id)}"><button class="grid-delete" data-delete-id="${escapeHtml(r.id)}" aria-label="删除《${escapeHtml(r.title)}》" title="删除档案">×</button>${coverHTML(r)}<div class="grid-title">${escapeHtml(r.title)}</div><div class="grid-meta"><span>${r.releaseYear} · ${escapeHtml(r.country)}</span><span class="grid-rating">${Number(r.rating||0).toFixed(1)}★</span></div></div>`}
 function renderAll(root){let list=sorted(records).filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue));const stats=buildStats(list);root.innerHTML=`<div class="page-head"><div><h1 class="page-title">全部作品</h1><div class="page-subtitle">所有年份 · 每一段观影记忆</div></div><div class="page-tools"><input class="search-input" id="inlineSearch" placeholder="搜索作品 / 国家" value="${escapeHtml(searchValue)}"/><select class="sort-select" id="sortSelect"><option value="country-year">国家 / 出品年份 ↑</option><option value="release-asc">出品年份 ↑</option><option value="release-desc">出品年份 ↓</option><option value="rating">个人评分 ↓</option><option value="added">最近添加</option></select></div></div><div class="summary-row"><div class="summary-item"><span class="summary-num">${stats.count}</span> TITLES</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${hoursLabel(stats.minutes)}</span> TOTAL TIME</div></div><div class="category-row">${categories.map(c=>`<button class="filter-chip ${selectedCategory===c?'active':''}" data-cat="${c}">${c}</button>`).join('')}</div>${list.length?`<div class="poster-grid">${list.map(gridItem).join('')}</div>`:`<div class="empty-state"><h3>还没有收录作品</h3><p>添加你看过的电影、电视剧、纪录片与动漫，让每一年的记忆都有迹可循。</p><button class="primary-btn" id="emptyAdd">＋ 添加作品</button></div>`}`;
- const s=$('sortSelect');if(s)s.value=settings.sort;s?.addEventListener('change',async e=>{await saveSetting('sort',e.target.value);render()});$('inlineSearch')?.addEventListener('input',e=>{searchValue=e.target.value;renderDebounced()});root.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{selectedCategory=b.dataset.cat;render()}));root.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{const r=records.find(x=>x.id===el.dataset.id);if(r)openDetail(r)}));root.querySelectorAll('[data-delete-id]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();const r=records.find(x=>x.id===b.dataset.deleteId);if(!r)return;if(!confirm(`确定删除《${r.title}》及其观后感吗？此操作无法撤销。`))return;await deleteRecord(r.id);render();toast('影音档案已删除')}));$('emptyAdd')?.addEventListener('click',()=>openForm());}
+ const s=$('sortSelect');if(s)s.value=settings.sort;s?.addEventListener('change',async e=>{await saveSetting('sort',e.target.value);render()});bindPageSearch($('inlineSearch'));root.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{selectedCategory=b.dataset.cat;render()}));root.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{const r=records.find(x=>x.id===el.dataset.id);if(r)openDetail(r)}));root.querySelectorAll('[data-delete-id]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();const r=records.find(x=>x.id===b.dataset.deleteId);if(!r)return;if(!confirm(`确定删除《${r.title}》及其观后感吗？此操作无法撤销。`))return;await deleteRecord(r.id);render();toast('影音档案已删除')}));$('emptyAdd')?.addEventListener('click',()=>openForm());}
 
 function splitStatLabels(value){
  const raw=Array.isArray(value)?value:String(value??'').split(/[、，,;；|·\/]+/);
@@ -1652,7 +1741,7 @@ function initInteractiveGlobe(canvas,activeFeatures){
   ctx.closePath();return true;
  }
  function drawGrid(cx,cy,r){
-  ctx.save();ctx.strokeStyle='rgba(228,197,150,.16)';ctx.lineWidth=.7;
+  ctx.save();ctx.strokeStyle='rgba(164,174,204,.12)';ctx.lineWidth=.7;
   for(let lat=-60;lat<=60;lat+=30){
    ctx.beginPath();let active=false;
    for(let lon=-180;lon<=180;lon+=3){
@@ -1677,24 +1766,24 @@ function initInteractiveGlobe(canvas,activeFeatures){
   ctx.clearRect(0,0,width,height);
   const r=Math.min(width*.39,height*.405)*zoom,cx=width/2,cy=height/2+4;
   const halo=ctx.createRadialGradient(cx,cy,r*.78,cx,cy,r*1.18);
-  halo.addColorStop(0,'rgba(226,185,119,.10)');halo.addColorStop(1,'rgba(226,185,119,0)');
+  halo.addColorStop(0,'rgba(166,166,255,.07)');halo.addColorStop(1,'rgba(166,166,255,0)');
   ctx.fillStyle=halo;ctx.beginPath();ctx.arc(cx,cy,r*1.2,0,Math.PI*2);ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
   const ocean=ctx.createRadialGradient(cx-r*.34,cy-r*.4,r*.05,cx,cy,r*1.08);
-  ocean.addColorStop(0,'#67402f');ocean.addColorStop(.5,'#3b211a');ocean.addColorStop(1,'#1b100d');
+  ocean.addColorStop(0,'#283047');ocean.addColorStop(.5,'#151c2c');ocean.addColorStop(1,'#080d17');
   ctx.fillStyle=ocean;ctx.fillRect(cx-r,cy-r,r*2,r*2);
   drawGrid(cx,cy,r);
   for(const shape of shapes){
    const active=!!shape.row;ctx.beginPath();let drawn=false;
    for(const polygon of shape.polygons)if(polygon.length>=3&&traceClippedRing(polygon,cx,cy,r))drawn=true;
    if(drawn){
-    ctx.fillStyle=active?'rgba(229,190,128,.43)':'rgba(176,139,104,.28)';
-    ctx.strokeStyle=active?'rgba(249,218,166,.86)':'rgba(212,178,133,.34)';
+    ctx.fillStyle=active?'rgba(166,166,255,.31)':'rgba(129,143,169,.27)';
+    ctx.strokeStyle=active?'rgba(193,190,255,.77)':'rgba(181,193,213,.26)';
     ctx.lineWidth=active?1.05:.62;ctx.fill('evenodd');ctx.stroke();
    }
   }
   const light=ctx.createRadialGradient(cx-r*.42,cy-r*.48,r*.02,cx-r*.2,cy-r*.28,r*1.04);
-  light.addColorStop(0,'rgba(255,226,184,.15)');light.addColorStop(.52,'rgba(220,184,136,.035)');light.addColorStop(1,'rgba(24,9,6,.42)');
+  light.addColorStop(0,'rgba(255,255,255,.12)');light.addColorStop(.52,'rgba(188,195,231,.025)');light.addColorStop(1,'rgba(0,0,0,.37)');
   ctx.fillStyle=light;ctx.fillRect(cx-r,cy-r,r*2,r*2);
   screenDots=[];
   dots.forEach(dot=>{
@@ -1702,15 +1791,15 @@ function initInteractiveGlobe(canvas,activeFeatures){
    const p=project(v,cx,cy,r),rad=3.3+Math.min(5.2,Math.sqrt(dot.count)*1.12);
    screenDots.push({x:p[0],y:p[1],r:rad,row:dot.row});
    const glow=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rad*4);
-   glow.addColorStop(0,'rgba(255,221,162,.82)');glow.addColorStop(.33,'rgba(229,181,112,.30)');glow.addColorStop(1,'rgba(226,185,119,0)');
+   glow.addColorStop(0,'rgba(255,221,162,.82)');glow.addColorStop(.33,'rgba(229,181,112,.30)');glow.addColorStop(1,'rgba(166,166,255,0)');
    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p[0],p[1],rad*4,0,Math.PI*2);ctx.fill();
    ctx.save();ctx.shadowColor='rgba(239,193,125,.9)';ctx.shadowBlur=13;ctx.fillStyle='#ffe2a8';
    ctx.beginPath();ctx.arc(p[0],p[1],rad,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
    ctx.strokeStyle='rgba(255,239,211,.9)';ctx.lineWidth=.9;ctx.stroke();ctx.restore();
   });
   ctx.restore();
-  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(229,191,137,.6)';ctx.lineWidth=1.25;ctx.stroke();
-  ctx.beginPath();ctx.arc(cx-r*.01,cy-r*.015,r*1.014,-.85,1.65);ctx.strokeStyle='rgba(255,230,190,.1)';ctx.lineWidth=4;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(192,193,255,.48)';ctx.lineWidth=1.25;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx-r*.01,cy-r*.015,r*1.014,-.85,1.65);ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=4;ctx.stroke();
  }
  function pointInRing(lon,lat,points){
   let inside=false;
