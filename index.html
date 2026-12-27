@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0b0d13" />
-<meta name="escapist-build" content="cinema-projector-2026-12-27" />
+<meta name="escapist-build" content="cinema-projector-atlas-2026-12-27" />
 <title>escapist coner — A Personal Screen Journal</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='7' y='20' width='50' height='36' rx='4' fill='%23111622' stroke='%23a6a6ff' stroke-width='3'/%3E%3Cpath d='M7 20h50L51 7H13z' fill='%23a6a6ff' stroke='%23a6a6ff' stroke-width='2'/%3E%3Cpath d='m16 8 8 12m7-12 8 12m7-12 8 12' stroke='%23111622' stroke-width='4'/%3E%3Cpath d='M18 32h28M18 41h18' stroke='%23eef0f7' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
 <style>
@@ -672,6 +672,93 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
  backface-visibility:visible;
 }
 
+
+/* Annual statistics: each year is an independent data scope; archive totals sit below. */
+.year-stats-card{background:linear-gradient(145deg,rgba(24,29,47,.72),rgba(15,18,29,.82));border:1px solid var(--line);border-radius:17px;padding:25px 26px;margin:18px 0;box-shadow:0 16px 40px rgba(0,0,0,.13)}
+.year-stats-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:21px}
+.year-stats-title{font-family:var(--serif);font-size:25px;letter-spacing:.08em;margin:0 0 5px;color:var(--text)}
+.year-stats-sub{font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--faint)}
+.year-stats-total{font-family:var(--mono);font-size:10px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:8px 12px;white-space:nowrap}
+.year-stats-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:23px}
+.year-metric{padding:15px 16px;border:1px solid var(--line);background:rgba(9,12,20,.34);border-radius:12px;min-width:0}
+.year-metric-label{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--faint)}
+.year-metric-value{font-family:var(--serif);font-size:27px;color:var(--text);margin-top:7px;overflow-wrap:anywhere}
+.year-metric-note{font-size:9px;color:var(--faint);margin-top:3px}
+.stats-chip-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.stats-chip-panel{min-width:0}
+.stats-chip-heading{font-size:11px;color:var(--muted);letter-spacing:.08em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.stats-chip-heading:before{content:"";width:13px;height:1px;background:var(--accent);opacity:.7}
+.stats-chip-list{display:flex;gap:7px;flex-wrap:wrap}
+.stats-chip{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(166,166,255,.17);background:rgba(112,117,218,.075);color:var(--text);padding:8px 10px;border-radius:9px;font-size:10px;transition:.2s;max-width:100%}
+.stats-chip:hover,.stats-chip.active{border-color:rgba(166,166,255,.55);background:rgba(112,117,218,.18);transform:translateY(-1px)}
+.stats-chip small{font-family:var(--mono);font-size:8px;color:var(--muted);white-space:nowrap}
+.stats-chip-empty{font-size:10px;color:var(--faint);padding:6px 0}
+.stats-result-pane{display:none;margin:26px 0 32px;padding:22px;border:1px solid rgba(166,166,255,.24);border-radius:15px;background:linear-gradient(145deg,rgba(36,39,68,.42),rgba(15,18,29,.65))}
+.stats-result-pane.show{display:block}
+.stats-result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.stats-result-head h3{font-family:var(--serif);font-size:19px;font-weight:500;margin:0}
+.stats-result-head span{font-family:var(--mono);font-size:9px;color:var(--faint)}
+.stats-result-close{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;padding:7px 11px;font-size:9px}
+.stats-archive-summary{margin-top:36px;padding-top:28px;border-top:1px solid var(--line2)}
+.stats-archive-summary h2{font-family:var(--serif);font-size:24px;font-weight:500;margin:0 0 5px}
+.stats-archive-sub{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--faint);margin-bottom:20px}
+.stats-footnote{font-size:9px;color:var(--faint);line-height:1.8;margin-top:12px}
+.stats-empty{padding:27px 20px;border:1px dashed var(--line2);border-radius:12px;color:var(--muted);font-size:11px;text-align:center}
+
+/* A separate, dark atlas view using the same indigo / graphite palette as the cinema archive. */
+.map-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.map-overview-card{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:17px 19px}
+.map-overview-label{font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--faint)}
+.map-overview-value{font-family:var(--serif);font-size:29px;margin-top:7px;color:var(--text)}
+.map-overview-note{font-size:9px;color:var(--muted);margin-top:2px}
+.worldmap-card{position:relative;overflow:hidden;border:1px solid rgba(171,178,255,.18);border-radius:19px;background:radial-gradient(ellipse at 52% 44%,rgba(91,100,177,.22),transparent 54%),linear-gradient(145deg,#101625,#090e19 72%);padding:22px 20px 17px;box-shadow:0 25px 65px rgba(0,0,0,.27);color:#eef0f7}
+.worldmap-card:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(166,166,255,.035) 50%,transparent 67%);pointer-events:none}
+.worldmap-header{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:5px}
+.worldmap-title{font-family:var(--serif);font-size:22px;letter-spacing:.08em;font-weight:500;margin:0 0 6px;color:#f0f1fb}
+.worldmap-description{font-size:10px;color:#a1a9bf;line-height:1.7}
+.worldmap-coordinate{font-family:var(--mono);font-size:8px;letter-spacing:.13em;color:#747f9e;text-align:right;white-space:nowrap}
+.worldmap-wrap{position:relative;width:100%;margin:5px 0 0}
+.world-map-svg{display:block;width:100%;height:auto;max-height:510px;overflow:visible}
+.map-graticule{fill:none;stroke:rgba(151,164,216,.11);stroke-width:1;stroke-dasharray:3 8}
+.map-land{fill:url(#atlasLand);stroke:rgba(159,170,228,.24);stroke-width:1.7;stroke-linejoin:round;filter:url(#atlasLandGlow)}
+.map-land-detail{fill:rgba(139,150,217,.055);stroke:rgba(159,170,228,.11);stroke-width:1}
+.map-continent-label{fill:rgba(171,182,222,.42);font-family:Arial,sans-serif;font-size:13px;letter-spacing:4px}
+.world-dot{cursor:pointer;outline:none}
+.world-dot-halo{fill:rgba(161,164,255,.1);stroke:rgba(171,174,255,.22);stroke-width:1}
+.world-dot-glow{fill:rgba(164,169,255,.22);filter:url(#atlasDotGlow)}
+.world-dot-core{fill:#d8d8ff;stroke:#8f95f5;stroke-width:1.5}
+.world-dot-center{fill:#fff}
+.world-dot:focus .world-dot-core,.world-dot:hover .world-dot-core{fill:#fff;stroke:#fff;stroke-width:2.5}
+.worldmap-legend{display:flex;align-items:center;justify-content:center;gap:8px;color:#a1a9bf;font-size:9px;margin-top:-4px}
+.worldmap-legend-dot{width:7px;height:7px;border-radius:50%;background:#c5c8ff;box-shadow:0 0 12px 4px rgba(162,165,255,.55)}
+.map-detail-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:25px;margin:25px 0}
+.map-list-section{min-width:0}
+.map-list-title{font-family:var(--serif);font-size:18px;font-weight:500;margin:0 0 13px}
+.map-country-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.map-country-chip{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:9px;color:var(--muted);padding:10px 11px;text-align:left;font-size:10px;transition:.2s}
+.map-country-chip:hover,.map-country-chip.active{border-color:rgba(166,166,255,.5);color:var(--text);background:rgba(112,117,218,.13)}
+.map-country-chip strong{font-family:var(--mono);font-size:9px;font-weight:500;color:var(--accent)}
+.map-country-bar{height:3px;background:var(--panel2);border-radius:8px;overflow:hidden;margin-top:6px}
+.map-country-bar span{display:block;height:100%;background:linear-gradient(90deg,#646dca,#b6adff);border-radius:8px}
+.map-unmatched{border:1px solid rgba(223,188,119,.18);background:rgba(185,144,70,.045);border-radius:12px;padding:15px;margin-top:14px}
+.map-unmatched-title{font-size:10px;color:#d7bd8a;margin:0 0 8px}
+.map-unmatched-copy{font-size:9px;color:var(--faint);line-height:1.7;margin-bottom:10px}
+.map-results{display:none;margin:25px 0;padding:21px;border:1px solid rgba(166,166,255,.24);border-radius:15px;background:var(--panel)}
+.map-results.show{display:block}
+.map-results .stats-result-head{margin-bottom:16px}
+.map-source-note{font-size:9px;color:var(--faint);line-height:1.8;margin:13px 0 0}
+@media(max-width:850px){
+ .year-stats-card{padding:19px 17px}.year-stats-metrics{gap:7px}.year-metric{padding:12px 11px}.year-metric-value{font-size:23px}
+ .stats-chip-panels{grid-template-columns:1fr;gap:15px}.stats-result-pane{padding:16px}
+ .map-detail-grid{grid-template-columns:1fr;gap:18px}.worldmap-card{padding:17px 12px}.worldmap-coordinate{display:none}.map-country-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .year-stats-head{align-items:flex-start;flex-direction:column;gap:8px}.year-stats-total{padding:6px 10px}.year-stats-metrics{grid-template-columns:1fr 1fr}.year-metric:last-child{grid-column:1/-1}
+ .map-overview{gap:7px}.map-overview-card{padding:12px 10px}.map-overview-value{font-size:23px}.map-overview-label{font-size:7px}
+ .worldmap-title{font-size:19px}.worldmap-description{font-size:9px}.map-country-list{grid-template-columns:1fr}
+ .stats-result-head{align-items:flex-start}.stats-result-head h3{font-size:16px}
+}
+
 </style>
 </head>
 <body class="intro-active">
@@ -709,6 +796,7 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
       <button class="side-item" id="allNav"><span class="side-left"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>全部作品</span><span class="year-count" id="allCount">0</span></button>
       <button class="side-item" id="statsNav"><span class="side-left"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19V9m8 10V4m8 15v-7"/><path d="M2 19h20"/></svg>年度统计</span></button>
       <button class="side-item" id="journalNav"><span class="side-left"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v13H7a3 3 0 0 1-3-3V6a1.5 1.5 0 0 1 1-1.5Z"/><path d="M7 4v13a3 3 0 0 0 3 3M8 8h7M8 11h7M8 14h5"/></svg>观影手记</span><span class="year-count" id="journalCount">0</span></button>
+      <button class="side-item" id="mapNav"><span class="side-left"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3Z"/></svg>观影地图</span><span class="year-count" id="mapCountryCount">0</span></button>
     </nav>
     <div class="side-bottom">
       <div class="storage-note"><span class="storage-dot"></span><span>AUTO-SAVED LOCALLY<br>每次编辑自动保存到当前浏览器</span></div>
@@ -787,7 +875,7 @@ function yearRecords(year){return records.filter(r=>Number(r.watchedYear)===Numb
 function yearList(){return [...new Set(records.map(r=>Number(r.watchedYear)).filter(Boolean))].sort((a,b)=>b-a)}
 function sorted(list){const arr=[...list];switch(settings.sort){case'release-asc':return arr.sort((a,b)=>a.releaseYear-b.releaseYear||a.title.localeCompare(b.title));case'release-desc':return arr.sort((a,b)=>b.releaseYear-a.releaseYear||a.title.localeCompare(b.title));case'rating':return arr.sort((a,b)=>b.rating-a.rating||a.releaseYear-b.releaseYear);case'added':return arr.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));default:return arr.sort((a,b)=>a.country.localeCompare(b.country,'zh-CN')||a.releaseYear-b.releaseYear||a.title.localeCompare(b.title))}}
 function iconFolder(){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 9h18"/></svg>'}
-function renderSidebar(){const years=yearList();$('yearNav').innerHTML=years.map(y=>`<div class="year-entry"><button class="year-btn ${view==='year'&&Number(currentYear)===y?'active':''}" data-year="${y}"><span class="year-left">${iconFolder()}<span>${y}</span></span><span class="year-count">${yearRecords(y).length}</span></button><button class="year-delete" data-delete-year="${y}" aria-label="删除 ${y} 年度文件夹" title="删除整个年度文件夹">×</button></div>`).join('');$('yearNav').querySelectorAll('[data-year]').forEach(b=>b.addEventListener('click',()=>{currentYear=Number(b.dataset.year);view='year';selectedCategory='全部';selectedIndex=0;saveSetting('lastYear',currentYear);render()}));$('yearNav').querySelectorAll('[data-delete-year]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();const y=Number(b.dataset.deleteYear),items=yearRecords(y);if(!confirm(`确定删除「${y} 年度文件夹」吗？其中 ${items.length} 部影音档案及观后感都会一并删除，此操作无法撤销。`))return;const ids=new Set(items.map(r=>r.id));records=records.filter(r=>!ids.has(r.id));await saveAll();if(currentYear===y){currentYear=yearList()[0]||new Date().getFullYear();await saveSetting('lastYear',currentYear)}view='year';selectedIndex=0;render();toast(`${y} 年度文件夹已删除`)}));$('allCount').textContent=records.length;$('allNav').classList.toggle('active',view==='all');$('statsNav').classList.toggle('active',view==='stats');$('journalCount').textContent=records.filter(r=>typeof r.review==='string'&&r.review.trim()).length;$('journalNav').classList.toggle('active',view==='journal');}
+function renderSidebar(){const years=yearList();$('yearNav').innerHTML=years.map(y=>`<div class="year-entry"><button class="year-btn ${view==='year'&&Number(currentYear)===y?'active':''}" data-year="${y}"><span class="year-left">${iconFolder()}<span>${y}</span></span><span class="year-count">${yearRecords(y).length}</span></button><button class="year-delete" data-delete-year="${y}" aria-label="删除 ${y} 年度文件夹" title="删除整个年度文件夹">×</button></div>`).join('');$('yearNav').querySelectorAll('[data-year]').forEach(b=>b.addEventListener('click',()=>{currentYear=Number(b.dataset.year);view='year';selectedCategory='全部';selectedIndex=0;saveSetting('lastYear',currentYear);render()}));$('yearNav').querySelectorAll('[data-delete-year]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();const y=Number(b.dataset.deleteYear),items=yearRecords(y);if(!confirm(`确定删除「${y} 年度文件夹」吗？其中 ${items.length} 部影音档案及观后感都会一并删除，此操作无法撤销。`))return;const ids=new Set(items.map(r=>r.id));records=records.filter(r=>!ids.has(r.id));await saveAll();if(currentYear===y){currentYear=yearList()[0]||new Date().getFullYear();await saveSetting('lastYear',currentYear)}view='year';selectedIndex=0;render();toast(`${y} 年度文件夹已删除`)}));$('allCount').textContent=records.length;$('allNav').classList.toggle('active',view==='all');$('statsNav').classList.toggle('active',view==='stats');$('journalCount').textContent=records.filter(r=>typeof r.review==='string'&&r.review.trim()).length;$('journalNav').classList.toggle('active',view==='journal');$('mapNav').classList.toggle('active',view==='map');$('mapCountryCount').textContent=new Set(records.flatMap(r=>splitStatLabels(r.country))).size;}
 function posterHTML(r,extra=''){if(r.poster)return `<div class="poster-face" style="background:#111"><img src="${r.poster}" alt="${escapeHtml(r.title)} 海报" style="width:100%;height:100%;object-fit:cover;display:block"/><div class="poster-face-overlay"></div></div>`;const p=palette[(r.art??(r.releaseYear||0))%palette.length];const art=artTypes[(r.art??(r.releaseYear||0))%artTypes.length];return `<div class="poster-face" style="--poster-bg:linear-gradient(155deg,${p[0]},${p[1]})"><div class="poster-art ${art}"><span class="art-orb"></span><span class="art-horizon"></span><span class="art-line"></span><span class="art-glow"></span></div><div class="poster-number">${String(r.releaseYear||'').slice(-2)} / ${escapeHtml((r.country||'').slice(0,2))}</div><div class="poster-copy"><div class="poster-kicker">${escapeHtml(r.category||'SCREEN JOURNAL')}</div><div class="poster-name">${escapeHtml(r.title)}</div><div class="poster-country">${escapeHtml(r.country||'')}</div></div></div>`}
 function coverHTML(r){if(r.poster)return `<div class="grid-cover" style="--poster-bg:#111"><img src="${r.poster}" alt="" style="width:100%;height:100%;object-fit:cover"/></div>`;return `<div class="grid-cover" style="--poster-bg:${palette[(r.art??r.releaseYear)%palette.length][0]}">${posterHTML(r)}</div>`}
 function stars(n){return '★'.repeat(Math.max(0,Math.min(5,Number(n)||0)))+'<span style="opacity:.22">'+'★'.repeat(5-Math.max(0,Math.min(5,Number(n)||0)))+'</span>'}
@@ -982,7 +1070,7 @@ function renderJournal(root){
  renderJournalResultArea();
  if(journalCurrentRecordId)journalSpreadHasBeenShown=true;
 }
-function render(){document.body.classList.toggle('cinema-fit',view==='year');renderSidebar();const root=$('pageContent');if(view==='year')renderYear(root);else if(view==='all')renderAll(root);else if(view==='journal')renderJournal(root);else renderStats(root);}
+function render(){document.body.classList.toggle('cinema-fit',view==='year');renderSidebar();const root=$('pageContent');if(view==='year')renderYear(root);else if(view==='all')renderAll(root);else if(view==='journal')renderJournal(root);else if(view==='map')renderMap(root);else renderStats(root);}
 function renderYear(root){const all=sorted(yearRecords(currentYear));const filtered=all.filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue));const stats=buildStats(filtered);selectedIndex=Math.max(0,Math.min(selectedIndex,filtered.length-1));const sel=filtered[selectedIndex];root.innerHTML=`<div class="page-head"><div><h1 class="page-title">${currentYear}</h1><div class="page-subtitle">这一年，留在记忆里的故事。</div></div><div class="page-tools"><input class="search-input" id="inlineSearch" placeholder="搜索作品 / 国家" value="${escapeHtml(searchValue)}"/><select class="sort-select" id="sortSelect"><option value="country-year">排序：国家 / 出品年份 ↑</option><option value="release-asc">排序：出品年份 ↑</option><option value="release-desc">排序：出品年份 ↓</option><option value="rating">排序：个人评分 ↓</option><option value="added">排序：最近添加</option></select></div></div>
 <div class="summary-row"><div class="summary-item"><span class="summary-num">${stats.count}</span> 部作品</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${hoursLabel(stats.minutes)}</span> 观影时长</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${stats.rating?stats.rating.toFixed(1):'—'}</span> 平均评分</div></div>
 ${records.some(r=>r.demo)?`<div class="example-banner"><span>当前包含用于展示功能的示例作品。你可以直接添加自己的条目，也可以清除示例内容。</span><button id="clearDemo">清除示例记录</button></div>`:''}
@@ -1019,21 +1107,253 @@ let searchTimer;function renderDebounced(){const active=document.activeElement,i
 function gridItem(r){return `<div class="grid-item" data-id="${escapeHtml(r.id)}"><button class="grid-delete" data-delete-id="${escapeHtml(r.id)}" aria-label="删除《${escapeHtml(r.title)}》" title="删除档案">×</button>${coverHTML(r)}<div class="grid-title">${escapeHtml(r.title)}</div><div class="grid-meta"><span>${r.releaseYear} · ${escapeHtml(r.country)}</span><span class="grid-rating">${Number(r.rating||0).toFixed(1)}★</span></div></div>`}
 function renderAll(root){let list=sorted(records).filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue));const stats=buildStats(list);root.innerHTML=`<div class="page-head"><div><h1 class="page-title">全部作品</h1><div class="page-subtitle">所有年份 · 每一段观影记忆</div></div><div class="page-tools"><input class="search-input" id="inlineSearch" placeholder="搜索作品 / 国家" value="${escapeHtml(searchValue)}"/><select class="sort-select" id="sortSelect"><option value="country-year">国家 / 出品年份 ↑</option><option value="release-asc">出品年份 ↑</option><option value="release-desc">出品年份 ↓</option><option value="rating">个人评分 ↓</option><option value="added">最近添加</option></select></div></div><div class="summary-row"><div class="summary-item"><span class="summary-num">${stats.count}</span> TITLES</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${hoursLabel(stats.minutes)}</span> TOTAL TIME</div></div><div class="category-row">${categories.map(c=>`<button class="filter-chip ${selectedCategory===c?'active':''}" data-cat="${c}">${c}</button>`).join('')}</div>${list.length?`<div class="poster-grid">${list.map(gridItem).join('')}</div>`:`<div class="empty-state"><h3>还没有收录作品</h3><p>添加你看过的电影、电视剧、纪录片与动漫，让每一年的记忆都有迹可循。</p><button class="primary-btn" id="emptyAdd">＋ 添加作品</button></div>`}`;
  const s=$('sortSelect');if(s)s.value=settings.sort;s?.addEventListener('change',async e=>{await saveSetting('sort',e.target.value);render()});$('inlineSearch')?.addEventListener('input',e=>{searchValue=e.target.value;renderDebounced()});root.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{selectedCategory=b.dataset.cat;render()}));root.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{const r=records.find(x=>x.id===el.dataset.id);if(r)openDetail(r)}));root.querySelectorAll('[data-delete-id]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();const r=records.find(x=>x.id===b.dataset.deleteId);if(!r)return;if(!confirm(`确定删除《${r.title}》及其观后感吗？此操作无法撤销。`))return;await deleteRecord(r.id);render();toast('影音档案已删除')}));$('emptyAdd')?.addEventListener('click',()=>openForm());}
-function firstListedValue(value){return String(value??'').split(/[、，,;；|·\/]+/).map(x=>x.trim()).filter(Boolean)[0]||''}
+
+function splitStatLabels(value){
+ const raw=Array.isArray(value)?value:String(value??'').split(/[、，,;；|·\/]+/);
+ return [...new Set(raw.map(x=>String(x).trim()).filter(Boolean))];
+}
+function firstListedValue(value){return splitStatLabels(value)[0]||''}
+function aggregateStatRows(list,kind){
+ const counts=new Map();
+ list.forEach(r=>{
+  let values=[];
+  if(kind==='country')values=splitStatLabels(r.country);
+  else if(kind==='category')values=[String(r.category||'未分类').trim()].filter(Boolean);
+  else if(kind==='tag')values=splitStatLabels(r.tags);
+  [...new Set(values)].forEach(name=>counts.set(name,(counts.get(name)||0)+1));
+ });
+ return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-CN'));
+}
+function statsChipMarkup(rows,kind,year){
+ if(!rows.length)return '<div class="stats-chip-empty">暂时没有记录。</div>';
+ return rows.map(([name,count])=>'<button class="stats-chip" data-stat-kind="'+kind+'" data-stat-year="'+year+'" data-stat-value="'+escapeHtml(name)+'"><span>'+escapeHtml(name)+'</span><small>'+count+' 部</small></button>').join('');
+}
+function statsMetric(label,value,note){
+ return '<div class="year-metric"><div class="year-metric-label">'+label+'</div><div class="year-metric-value">'+value+'</div><div class="year-metric-note">'+note+'</div></div>';
+}
+function statRecordMatches(r,kind,value){
+ if(kind==='country')return splitStatLabels(r.country).includes(value);
+ if(kind==='category')return String(r.category||'未分类').trim()===value;
+ if(kind==='tag')return splitStatLabels(r.tags).includes(value);
+ return false;
+}
+function bindResultGrid(panel){
+ panel.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{const r=records.find(x=>x.id===el.dataset.id);if(r)openDetail(r)}));
+ panel.querySelectorAll('[data-delete-id]').forEach(b=>b.addEventListener('click',async e=>{
+  e.stopPropagation();const r=records.find(x=>x.id===b.dataset.deleteId);if(!r)return;
+  if(!confirm('确定删除《'+r.title+'》及其观后感吗？此操作无法撤销。'))return;
+  await deleteRecord(r.id);render();toast('影音档案已删除');
+ }));
+}
+function showStatResults(year,kind,value,panelId){
+ const panel=$(panelId||'statsResultPane');
+ const source=year==='all'?records:yearRecords(Number(year));
+ const matches=sorted(source.filter(r=>statRecordMatches(r,kind,value)));
+ const yearLabel=year==='all'?'全部年份':year+' 年度';
+ const kindLabel=kind==='country'?'国家 / 地区':kind==='category'?'作品类别':'题材标签';
+ panel.classList.add('show');
+ panel.innerHTML='<div class="stats-result-head"><div><h3>'+escapeHtml(yearLabel+' · '+kindLabel+'：'+value)+'</h3><span>'+matches.length+' 部作品</span></div><button class="stats-result-close" type="button">收起 ×</button></div>'+
+  (matches.length?'<div class="poster-grid">'+matches.map(gridItem).join('')+'</div>':'<div class="stats-empty">这个标签下暂时没有作品。</div>');
+ panel.querySelector('.stats-result-close').addEventListener('click',()=>{panel.classList.remove('show');panel.innerHTML=''});
+ bindResultGrid(panel);
+}
 function renderStats(root){
- const years=yearList(),yStats=years.map(y=>({year:y,...buildStats(yearRecords(y))})),all=buildStats(records);
- const countries={},typeCounts={};
- records.forEach(r=>{const first=firstListedValue(r.country);if(first)countries[first]=(countries[first]||0)+1});
- records.forEach(r=>{const raw=Array.isArray(r.tags)?r.tags[0]:(typeof r.tags==='string'?r.tags:'');const first=firstListedValue(raw);if(first)typeCounts[first]=(typeCounts[first]||0)+1});
- const countryRows=Object.entries(countries).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-CN'));
- const typeRows=Object.entries(typeCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-CN'));
- const maxCountry=Math.max(1,...countryRows.map(x=>x[1])),maxType=Math.max(1,...typeRows.map(x=>x[1]));
- const bars=(rows,max)=>rows.map(([name,n])=>'<div class="country-row"><span>'+escapeHtml(name)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(n/max*100)+'%"></div></div><span style="text-align:right">'+n+' 部</span></div>').join('');
- root.innerHTML=`<div class="page-head"><div><h1 class="page-title">年度统计</h1><div class="page-subtitle">A LOOK BACK AT YOUR SCREEN LIFE.</div></div></div>
- <div class="stats-view"><div class="stat-box"><div class="stat-label">作品总数</div><div class="stat-value">${all.count}</div><div class="stat-caption">已收录在个人档案中的作品</div></div><div class="stat-box"><div class="stat-label">累计观影时长</div><div class="stat-value">${hoursLabel(all.minutes)}</div><div class="stat-caption">按电影时长与剧集集数估算</div></div><div class="stat-box"><div class="stat-label">平均评分</div><div class="stat-value">${all.rating?all.rating.toFixed(1):'—'}</div><div class="stat-caption">满分 5 星</div></div></div>
- <div class="stats-section"><h3>年度回顾</h3><div class="stats-note">每年收录的影音作品数量。</div>${yStats.map(y=>'<div class="country-row" style="grid-template-columns:60px 1fr 55px"><span>'+y.year+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(all.count?y.count/all.count*100:0)+'%"></div></div><span style="text-align:right">'+y.count+' 部</span></div>').join('')}</div>
- <div class="stats-columns"><section class="stats-section"><h3>来自哪里</h3><div class="stats-note">每部作品只统计国家 / 地区栏中最前面的一个国家。</div>${bars(countryRows,maxCountry)||'<div class="stat-caption">添加作品后，这里会逐渐形成你的观影地图。</div>'}</section>
- <section class="stats-section"><h3>影片类型</h3><div class="stats-note">每部作品只统计“类型标签”中填写的第一个标签。</div>${bars(typeRows,maxType)||'<div class="stat-caption">尚未填写类型标签。</div>'}</section></div>`;
+ const years=yearList();
+ const all=buildStats(records);
+ const annualHtml=years.map(year=>{
+  const items=yearRecords(year),stats=buildStats(items);
+  const countries=aggregateStatRows(items,'country');
+  const types=aggregateStatRows(items,'category');
+  const tags=aggregateStatRows(items,'tag');
+  return '<section class="year-stats-card">'+
+   '<div class="year-stats-head"><div><h2 class="year-stats-title">'+year+'</h2><div class="year-stats-sub">YEAR IN REVIEW · WATCHED IN '+year+'</div></div><div class="year-stats-total">'+items.length+' 部作品</div></div>'+
+   '<div class="year-stats-metrics">'+
+    statsMetric('收录作品',stats.count+'<small style="font-size:12px;color:var(--muted)"> 部</small>','这一年度实际记录的作品数量')+
+    statsMetric('累计时长',hoursLabel(stats.minutes),'按电影时长与剧集集数估算')+
+    statsMetric('平均评分',stats.count?stats.rating.toFixed(1):'—','满分 5 星')+
+   '</div>'+
+   '<div class="stats-chip-panels">'+
+    '<div class="stats-chip-panel"><div class="stats-chip-heading">国家 / 地区</div><div class="stats-chip-list">'+statsChipMarkup(countries,'country',year)+'</div></div>'+
+    '<div class="stats-chip-panel"><div class="stats-chip-heading">作品类别</div><div class="stats-chip-list">'+statsChipMarkup(types,'category',year)+'</div></div>'+
+    '<div class="stats-chip-panel"><div class="stats-chip-heading">题材 / 自定义标签</div><div class="stats-chip-list">'+statsChipMarkup(tags,'tag',year)+'</div></div>'+
+   '</div>'+
+  '</section>';
+ }).join('');
+ const countryAll=aggregateStatRows(records,'country');
+ const typeAll=aggregateStatRows(records,'category');
+ const tagAll=aggregateStatRows(records,'tag');
+ root.innerHTML='<div class="page-head"><div><h1 class="page-title">年度统计</h1><div class="page-subtitle">A YEAR-BY-YEAR VIEW OF YOUR SCREEN LIFE.</div></div></div>'+
+  (years.length?annualHtml:'<div class="stats-empty">还没有年度记录。添加作品后，每个年份都会在这里生成独立统计。</div>')+
+  '<div class="stats-result-pane" id="statsResultPane" aria-live="polite"></div>'+
+  '<section class="stats-archive-summary"><h2>全部档案汇总</h2><div class="stats-archive-sub">YOUR COMPLETE SCREEN JOURNAL · ALL YEARS COMBINED</div>'+
+   '<div class="year-stats-metrics">'+
+    statsMetric('作品总数',all.count+'<small style="font-size:12px;color:var(--muted)"> 部</small>','所有年度合计')+
+    statsMetric('累计观影时长',hoursLabel(all.minutes),'所有已收录作品的时长')+
+    statsMetric('整体平均评分',all.count?all.rating.toFixed(1):'—','满分 5 星')+
+   '</div>'+
+   '<div class="stats-chip-panels">'+
+    '<div class="stats-chip-panel"><div class="stats-chip-heading">全部国家 / 地区</div><div class="stats-chip-list">'+statsChipMarkup(countryAll,'country','all')+'</div></div>'+
+    '<div class="stats-chip-panel"><div class="stats-chip-heading">全部作品类别</div><div class="stats-chip-list">'+statsChipMarkup(typeAll,'category','all')+'</div></div>'+
+    '<div class="stats-chip-panel"><div class="stats-chip-heading">全部题材 / 自定义标签</div><div class="stats-chip-list">'+statsChipMarkup(tagAll,'tag','all')+'</div></div>'+
+   '</div>'+
+   '<div class="stats-footnote">同一部作品如填写多个国家 / 地区或多个题材标签，会分别计入对应标签；点击任意标签即可查看该年度（或全部档案）中对应的作品。</div>'+
+  '</section>';
+ root.querySelectorAll('.stats-chip').forEach(button=>button.addEventListener('click',()=>{
+  showStatResults(button.dataset.statYear,button.dataset.statKind,button.dataset.statValue,'statsResultPane');
+ }));
+}
+
+/* Country aliases resolve to approximate geographic centroids for the archive's light-point atlas. */
+const worldCountryIndex=[
+ {name:'中国',aliases:['中国','中国大陆','中华人民共和国','China','Mainland China'],lat:35.0,lon:103.0,region:'亚洲'},
+ {name:'中国香港',aliases:['香港','中国香港','香港特别行政区','Hong Kong','Hong Kong SAR','HK'],lat:22.3,lon:114.2,region:'亚洲'},
+ {name:'中国澳门',aliases:['澳门','中国澳门','澳门特别行政区','Macau','Macao'],lat:22.2,lon:113.5,region:'亚洲'},
+ {name:'中国台湾',aliases:['台湾','中国台湾','台湾地区','Taiwan','Taiwan China'],lat:23.7,lon:121.0,region:'亚洲'},
+ {name:'日本',aliases:['日本','Japan','JP'],lat:36.2,lon:138.3,region:'亚洲'},
+ {name:'韩国',aliases:['韩国','南韩','大韩民国','South Korea','Republic of Korea','Korea','KR'],lat:36.3,lon:127.8,region:'亚洲'},
+ {name:'朝鲜',aliases:['朝鲜','北朝鲜','North Korea','DPRK'],lat:40.0,lon:127.0,region:'亚洲'},
+ {name:'蒙古',aliases:['蒙古','蒙古国','Mongolia'],lat:46.8,lon:103.8,region:'亚洲'},
+ {name:'印度',aliases:['印度','India','IN'],lat:22.8,lon:79.0,region:'亚洲'},
+ {name:'巴基斯坦',aliases:['巴基斯坦','Pakistan'],lat:30.4,lon:69.3,region:'亚洲'},
+ {name:'孟加拉国',aliases:['孟加拉国','孟加拉','Bangladesh'],lat:24.0,lon:90.2,region:'亚洲'},
+ {name:'尼泊尔',aliases:['尼泊尔','Nepal'],lat:28.2,lon:84.0,region:'亚洲'},
+ {name:'斯里兰卡',aliases:['斯里兰卡','Sri Lanka'],lat:7.9,lon:80.7,region:'亚洲'},
+ {name:'泰国',aliases:['泰国','Thailand'],lat:15.8,lon:101.0,region:'亚洲'},
+ {name:'越南',aliases:['越南','Vietnam'],lat:16.2,lon:107.8,region:'亚洲'},
+ {name:'老挝',aliases:['老挝','Laos'],lat:19.8,lon:102.5,region:'亚洲'},
+ {name:'柬埔寨',aliases:['柬埔寨','Cambodia'],lat:12.6,lon:104.9,region:'亚洲'},
+ {name:'缅甸',aliases:['缅甸','Myanmar','Burma'],lat:21.0,lon:95.9,region:'亚洲'},
+ {name:'马来西亚',aliases:['马来西亚','Malaysia'],lat:4.2,lon:102.2,region:'亚洲'},
+ {name:'新加坡',aliases:['新加坡','Singapore'],lat:1.35,lon:103.8,region:'亚洲'},
+ {name:'印度尼西亚',aliases:['印度尼西亚','印尼','Indonesia'],lat:-2.5,lon:118.0,region:'亚洲'},
+ {name:'菲律宾',aliases:['菲律宾','Philippines'],lat:12.8,lon:122.8,region:'亚洲'},
+ {name:'哈萨克斯坦',aliases:['哈萨克斯坦','Kazakhstan'],lat:48.0,lon:67.0,region:'亚洲'},
+ {name:'土耳其',aliases:['土耳其','Türkiye','Turkey'],lat:39.0,lon:35.0,region:'亚洲'},
+ {name:'伊朗',aliases:['伊朗','Iran'],lat:32.0,lon:53.0,region:'亚洲'},
+ {name:'以色列',aliases:['以色列','Israel'],lat:31.0,lon:35.0,region:'亚洲'},
+ {name:'沙特阿拉伯',aliases:['沙特阿拉伯','沙特','Saudi Arabia'],lat:24.0,lon:45.0,region:'亚洲'},
+ {name:'阿联酋',aliases:['阿联酋','阿拉伯联合酋长国','United Arab Emirates','UAE'],lat:24.2,lon:54.4,region:'亚洲'},
+ {name:'俄罗斯',aliases:['俄罗斯','俄国','Russia','Russian Federation'],lat:61.5,lon:90.0,region:'欧洲 / 亚洲'},
+ {name:'美国',aliases:['美国','美國','美国本土','United States','United States of America','USA','US'],lat:39.5,lon:-98.4,region:'北美洲'},
+ {name:'加拿大',aliases:['加拿大','Canada'],lat:56.1,lon:-106.3,region:'北美洲'},
+ {name:'墨西哥',aliases:['墨西哥','Mexico'],lat:23.6,lon:-102.5,region:'北美洲'},
+ {name:'古巴',aliases:['古巴','Cuba'],lat:21.5,lon:-78.0,region:'北美洲'},
+ {name:'巴西',aliases:['巴西','Brazil'],lat:-10.8,lon:-52.9,region:'南美洲'},
+ {name:'阿根廷',aliases:['阿根廷','Argentina'],lat:-38.4,lon:-63.6,region:'南美洲'},
+ {name:'智利',aliases:['智利','Chile'],lat:-35.7,lon:-71.5,region:'南美洲'},
+ {name:'哥伦比亚',aliases:['哥伦比亚','Colombia'],lat:4.6,lon:-74.1,region:'南美洲'},
+ {name:'秘鲁',aliases:['秘鲁','Peru'],lat:-9.2,lon:-75.0,region:'南美洲'},
+ {name:'英国',aliases:['英国','英國','大不列颠','United Kingdom','UK','Britain','Great Britain'],lat:54.5,lon:-2.5,region:'欧洲'},
+ {name:'爱尔兰',aliases:['爱尔兰','Ireland'],lat:53.2,lon:-8.0,region:'欧洲'},
+ {name:'法国',aliases:['法国','法國','France'],lat:46.2,lon:2.2,region:'欧洲'},
+ {name:'西班牙',aliases:['西班牙','Spain'],lat:40.3,lon:-3.7,region:'欧洲'},
+ {name:'葡萄牙',aliases:['葡萄牙','Portugal'],lat:39.5,lon:-8.0,region:'欧洲'},
+ {name:'意大利',aliases:['意大利','義大利','Italy'],lat:42.8,lon:12.8,region:'欧洲'},
+ {name:'德国',aliases:['德国','德國','Germany'],lat:51.1,lon:10.4,region:'欧洲'},
+ {name:'奥地利',aliases:['奥地利','Austria'],lat:47.5,lon:14.5,region:'欧洲'},
+ {name:'瑞士',aliases:['瑞士','Switzerland'],lat:46.8,lon:8.2,region:'欧洲'},
+ {name:'荷兰',aliases:['荷兰','荷蘭','Netherlands','The Netherlands'],lat:52.2,lon:5.3,region:'欧洲'},
+ {name:'比利时',aliases:['比利时','Belgium'],lat:50.5,lon:4.5,region:'欧洲'},
+ {name:'瑞典',aliases:['瑞典','Sweden'],lat:60.1,lon:18.6,region:'欧洲'},
+ {name:'挪威',aliases:['挪威','Norway'],lat:61.5,lon:8.5,region:'欧洲'},
+ {name:'丹麦',aliases:['丹麦','Denmark'],lat:56.0,lon:9.5,region:'欧洲'},
+ {name:'芬兰',aliases:['芬兰','Finland'],lat:64.0,lon:26.0,region:'欧洲'},
+ {name:'波兰',aliases:['波兰','Poland'],lat:52.0,lon:19.0,region:'欧洲'},
+ {name:'捷克',aliases:['捷克','捷克共和国','Czechia','Czech Republic'],lat:49.8,lon:15.5,region:'欧洲'},
+ {name:'匈牙利',aliases:['匈牙利','Hungary'],lat:47.2,lon:19.5,region:'欧洲'},
+ {name:'希腊',aliases:['希腊','Greece'],lat:39.0,lon:22.0,region:'欧洲'},
+ {name:'乌克兰',aliases:['乌克兰','Ukraine'],lat:49.0,lon:32.0,region:'欧洲'},
+ {name:'罗马尼亚',aliases:['罗马尼亚','Romania'],lat:45.9,lon:24.9,region:'欧洲'},
+ {name:'克罗地亚',aliases:['克罗地亚','Croatia'],lat:45.1,lon:15.2,region:'欧洲'},
+ {name:'冰岛',aliases:['冰岛','Iceland'],lat:64.9,lon:-19.0,region:'欧洲'},
+ {name:'埃及',aliases:['埃及','Egypt'],lat:26.8,lon:30.8,region:'非洲'},
+ {name:'摩洛哥',aliases:['摩洛哥','Morocco'],lat:31.8,lon:-6.0,region:'非洲'},
+ {name:'阿尔及利亚',aliases:['阿尔及利亚','Algeria'],lat:28.0,lon:1.7,region:'非洲'},
+ {name:'突尼斯',aliases:['突尼斯','Tunisia'],lat:34.0,lon:9.0,region:'非洲'},
+ {name:'尼日利亚',aliases:['尼日利亚','Nigeria'],lat:9.1,lon:8.7,region:'非洲'},
+ {name:'肯尼亚',aliases:['肯尼亚','Kenya'],lat:-0.2,lon:37.9,region:'非洲'},
+ {name:'埃塞俄比亚',aliases:['埃塞俄比亚','Ethiopia'],lat:9.1,lon:40.5,region:'非洲'},
+ {name:'南非',aliases:['南非','South Africa'],lat:-29.0,lon:24.0,region:'非洲'},
+ {name:'澳大利亚',aliases:['澳大利亚','澳洲','Australia'],lat:-25.3,lon:133.8,region:'大洋洲'},
+ {name:'新西兰',aliases:['新西兰','New Zealand'],lat:-41.0,lon:174.0,region:'大洋洲'}
+];
+function normalizeCountryName(value){
+ return String(value||'').trim().toLocaleLowerCase().replace(/[\\s·._-]/g,'').replace(/[（(].*?[）)]/g,'');
+}
+function resolveWorldCountry(value){
+ const key=normalizeCountryName(value);
+ return worldCountryIndex.find(item=>item.aliases.some(alias=>normalizeCountryName(alias)===key))||null;
+}
+function renderMap(root){
+ const countryMap=new Map();
+ records.forEach(r=>{
+  splitStatLabels(r.country).forEach(raw=>{
+   const row=countryMap.get(raw)||{name:raw,count:0};
+   row.count++;countryMap.set(raw,row);
+  });
+ });
+ const mapped=[],unmapped=[];
+ countryMap.forEach(row=>{
+  const geo=resolveWorldCountry(row.name);
+  if(geo)mapped.push({...row,geo});
+  else unmapped.push(row);
+ });
+ mapped.sort((a,b)=>b.count-a.count);
+ unmapped.sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'));
+ const regions=new Set(mapped.map(row=>row.geo.region));
+ const allCountryRows=[...mapped,...unmapped].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'));
+ const maxCount=Math.max(1,...allCountryRows.map(row=>row.count));
+ const dots=mapped.slice().sort((a,b)=>a.count-b.count).map(row=>{
+  const x=((row.geo.lon+180)/360*1200).toFixed(1);
+  const y=((90-row.geo.lat)/180*600).toFixed(1);
+  const radius=(4+Math.min(7,Math.sqrt(row.count)*1.6)).toFixed(1);
+  return '<g class="world-dot" tabindex="0" role="button" aria-label="'+escapeHtml(row.name+'，'+row.count+' 部作品')+'" data-map-country="'+escapeHtml(row.name)+'"><circle class="world-dot-halo" cx="'+x+'" cy="'+y+'" r="'+(Number(radius)*3.0).toFixed(1)+'"/><circle class="world-dot-glow" cx="'+x+'" cy="'+y+'" r="'+(Number(radius)*2.0).toFixed(1)+'"/><circle class="world-dot-core" cx="'+x+'" cy="'+y+'" r="'+radius+'"/><circle class="world-dot-center" cx="'+x+'" cy="'+y+'" r="2.2"/><title>'+escapeHtml(row.name+' · '+row.count+' 部')+'</title></g>';
+ }).join('');
+ const countryList=mapped.map(row=>{
+  const width=(row.count/maxCount*100).toFixed(1);
+  return '<button class="map-country-chip" type="button" data-map-country="'+escapeHtml(row.name)+'"><span><span>'+escapeHtml(row.name)+'</span><span class="map-country-bar"><span style="width:'+width+'%"></span></span></span><strong>'+row.count+' 部</strong></button>';
+ }).join('');
+ const unmatchedList=unmapped.map(row=>'<button class="map-country-chip" type="button" data-map-country="'+escapeHtml(row.name)+'"><span>'+escapeHtml(row.name)+'</span><strong>'+row.count+' 部</strong></button>').join('');
+ const topRegionText=[...regions].sort().join(' · ')||'等待作品记录';
+ root.innerHTML='<div class="page-head"><div><h1 class="page-title">观影地图</h1><div class="page-subtitle">A WORLD OF STORIES, ONE DOT AT A TIME.</div></div></div>'+
+  '<div class="map-overview">'+
+   '<div class="map-overview-card"><div class="map-overview-label">COUNTRIES / REGIONS</div><div class="map-overview-value">'+countryMap.size+'</div><div class="map-overview-note">档案中出现的国家与地区</div></div>'+
+   '<div class="map-overview-card"><div class="map-overview-label">MAPPED LOCATIONS</div><div class="map-overview-value">'+mapped.length+'</div><div class="map-overview-note">已匹配到地图坐标的位置</div></div>'+
+   '<div class="map-overview-card"><div class="map-overview-label">TITLES IN ARCHIVE</div><div class="map-overview-value">'+records.length+'</div><div class="map-overview-note">覆盖 '+regions.size+' 个地理区域 · '+topRegionText+'</div></div>'+
+  '</div>'+
+  '<section class="worldmap-card"><div class="worldmap-header"><div><h2 class="worldmap-title">Where the stories come from</h2><div class="worldmap-description">每一枚微光，代表你记录过的一个国家或地区。光点越明亮，代表来自该地的作品越多。</div></div><div class="worldmap-coordinate">PERSONAL FILM ATLAS<br>180°W — 180°E</div></div>'+
+  '<div class="worldmap-wrap"><svg class="world-map-svg" viewBox="0 0 1200 600" role="img" aria-label="根据个人观影记录生成的世界地图">'+
+   '<defs><linearGradient id="atlasLand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#47547e" stop-opacity=".72"/><stop offset="1" stop-color="#242e4c" stop-opacity=".82"/></linearGradient><radialGradient id="atlasBackground"><stop offset="0" stop-color="#29365d" stop-opacity=".25"/><stop offset="1" stop-color="#0b1220" stop-opacity="0"/></radialGradient><filter id="atlasLandGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="atlasDotGlow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="8"/></filter></defs>'+
+   '<rect x="0" y="0" width="1200" height="600" fill="url(#atlasBackground)"/>'+
+   '<g class="map-graticule"><path d="M0 150H1200M0 300H1200M0 450H1200M200 0V600M400 0V600M600 0V600M800 0V600M1000 0V600"/></g>'+
+   '<g class="map-land">'+
+    '<path d="M95 128L122 100 160 78 206 62 250 70 282 88 320 97 354 119 388 153 372 180 351 194 334 221 309 233 300 262 279 271 260 251 245 227 223 218 205 195 182 190 168 167 145 162 128 143Z"/>'+
+    '<path d="M396 45L444 36 467 60 454 102 427 117 402 99 390 71Z"/>'+
+    '<path d="M307 251L335 257 349 280 339 297 322 286Z"/>'+
+    '<path d="M365 294L404 284 438 300 449 334 437 367 427 409 408 448 394 420 386 383 376 352 362 327Z"/>'+
+    '<path d="M542 126L575 108 615 111 640 121 666 115 691 133 680 152 654 158 640 174 613 164 590 176 570 154Z"/>'+
+    '<path d="M570 188L610 180 653 190 678 214 686 247 672 280 657 316 641 358 618 390 601 365 588 334 574 303 560 265 558 225Z"/>'+
+    '<path d="M670 108L710 82 757 75 800 86 844 76 885 89 928 82 973 99 1017 105 1061 128 1100 150 1130 180 1110 204 1071 214 1046 238 1003 232 974 212 940 219 911 202 879 211 850 196 820 210 793 194 764 180 736 175 712 152 684 145Z"/>'+
+    '<path d="M810 205L850 220 858 254 839 292 820 275 807 246Z"/>'+
+    '<path d="M933 255L956 258 967 279 952 296 936 286Z"/>'+
+    '<path d="M960 347L1002 328 1049 335 1083 358 1072 389 1038 409 1002 398 978 374Z"/>'+
+    '<path d="M1088 441L1105 447 1112 468 1100 485 1087 467Z"/>'+
+    '<path d="M748 425L785 430 812 447 797 461 762 455Z" opacity=".38"/>'+
+   '</g>'+
+   '<g class="map-land-detail"><path d="M515 180L540 186 552 210 540 234 520 224Z"/><path d="M690 172L715 180 727 207 710 218 690 197Z"/></g>'+
+   '<g class="map-continent-label"><text x="220" y="325">NORTH AMERICA</text><text x="390" y="490">SOUTH AMERICA</text><text x="590" y="83">EUROPE</text><text x="600" y="430">AFRICA</text><text x="925" y="55">ASIA</text><text x="1000" y="452">OCEANIA</text></g>'+
+   '<g class="map-points">'+dots+'</g>'+
+  '</svg></div><div class="worldmap-legend"><span class="worldmap-legend-dot"></span><span>你的观影足迹 · 点击光点查看对应作品</span></div></section>'+
+  '<div class="map-detail-grid"><section class="map-list-section"><h3 class="map-list-title">观影足迹 · 国家 / 地区</h3><div class="map-country-list">'+(countryList||'<div class="stats-empty">添加作品后，国家与地区会显示在这里。</div>')+'</div></section>'+
+  '<section class="map-list-section"><h3 class="map-list-title">光点分布说明</h3><div class="stats-footnote">每个国家 / 地区按作品记录次数计算；同一条记录填写多个国家时，会分别计入各地。光点按国家或地区的大致地理中心定位，地图轮廓为艺术化简化示意，不代表精确国界。<br><br>当前已识别的主要区域：'+escapeHtml(topRegionText)+'。</div>'+
+  (unmapped.length?'<div class="map-unmatched"><div class="map-unmatched-title">尚未匹配到地图坐标</div><div class="map-unmatched-copy">这些地区仍保留在统计和作品筛选中；补充别名映射后即可显示光点，不会被错误放置。</div><div class="map-country-list">'+unmatchedList+'</div></div>':'')+
+  '</section></div><div class="map-results" id="mapResultPane" aria-live="polite"></div>'+
+  '<div class="map-source-note">地图仅根据你在作品资料中填写的「国家 / 地区」生成，不会上传或公开你的观影记录。</div>';
+ root.querySelectorAll('[data-map-country]').forEach(button=>{
+  const selectCountry=()=>showStatResults('all','country',button.dataset.mapCountry,'mapResultPane');
+  button.addEventListener('click',selectCountry);
+  if(button.tagName.toLowerCase()==='g')button.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCountry()}});
+ });
 }
 function openDetail(r){const backdrop=$('detailBackdrop');$('detailContent').innerHTML=`<div class="detail-layout"><div class="detail-cover">${posterHTML(r)}</div><div class="detail-content"><div class="detail-eyebrow">WATCHED IN ${r.watchedYear} · ${escapeHtml(r.category)}</div><h2 class="detail-title">${escapeHtml(r.title)}</h2><div class="detail-stars">${stars(r.rating)} <span style="font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:0">${Number(r.rating||0).toFixed(1)} / 5</span></div><div class="detail-meta"><span>出品年份 ${r.releaseYear}</span><span>${escapeHtml(r.country)}</span><span>${escapeHtml(r.category)}</span><span>${fmtDuration(r)}</span>${r.tags?.length?`<span>${r.tags.map(t=>'#'+escapeHtml(t)).join(' ')}</span>`:''}</div><div class="detail-description">这部作品被收录在你的 ${r.watchedYear} 年度档案中。<br>在这里留下当时的感受，给未来的自己保存一份观影记忆。</div><div class="review-note"><div class="note-head"><span>My Review</span><small>PERSONAL NOTE</small></div><div class="note-body ${r.review?'':'note-empty'}">${r.review?escapeHtml(r.review):'还没有写下观后感。\n点击下方按钮，把看完之后的感受留在这里。'}</div><div class="note-date">${r.reviewUpdated?new Date(r.reviewUpdated).toLocaleDateString('zh-CN'):'A NOTE FOR LATER'}</div></div><div class="detail-actions"><button class="danger-btn" id="deleteDetail">删除作品</button><button class="cancel-btn" id="editDetail">编辑资料</button><button class="small-primary" id="editReview">${r.review?'编辑观后感':'写下观后感'}</button></div></div></div>`;backdrop.classList.add('show');$('detailClose').focus();$('editDetail').addEventListener('click',()=>{closeDetail();openForm(r)});$('editReview').addEventListener('click',()=>openReview(r));$('deleteDetail').addEventListener('click',async()=>{if(!confirm(`确定从档案中删除《${r.title}》吗？`))return;await deleteRecord(r.id);closeDetail();render();toast('作品已删除')});}
 function closeDetail(){$('detailBackdrop').classList.remove('show')}
@@ -1049,7 +1369,7 @@ $('reviewSave').addEventListener('click',saveReview);$('reviewCancel').addEventL
 $('addBtn').addEventListener('click',()=>openForm());$('formClose').addEventListener('click',closeForm);$('formCancel').addEventListener('click',closeForm);$('detailClose').addEventListener('click',closeDetail);$('detailBackdrop').addEventListener('click',e=>{if(e.target===$('detailBackdrop'))closeDetail()});$('formBackdrop').addEventListener('click',e=>{if(e.target===$('formBackdrop'))closeForm()});$('reviewBackdrop').addEventListener('click',e=>{if(e.target===$('reviewBackdrop'))$('reviewBackdrop').classList.remove('show')});
 $('themeToggle').addEventListener('click',async()=>{settings.theme=settings.theme==='dark'?'light':'dark';await saveSetting('theme',settings.theme);applyTheme()});
 $('soundToggle').addEventListener('click',async()=>{settings.sound=settings.sound!==true;await saveSetting('sound',settings.sound);syncSoundToggle();if(settings.sound)playProjectorSound()});
-$('enterCinema').addEventListener('click',()=>{const intro=$('introCurtain');if(!intro||intro.classList.contains('opening'))return;intro.classList.add('opening');document.body.classList.remove('intro-active');setTimeout(()=>intro.remove(),1650);});$('allNav').addEventListener('click',()=>{view='all';searchValue='';selectedCategory='全部';render()});$('statsNav').addEventListener('click',()=>{view='stats';render()});$('journalNav').addEventListener('click',()=>{view='journal';journalOpened=false;journalSearch='';journalOrder='oldest';journalIndex=0;journalSpreadHasBeenShown=false;render()});$('searchToggle').addEventListener('click',()=>{view='all';render();$('inlineSearch')?.focus()});$('exportBtn').addEventListener('click',exportBackup);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',importBackup);
+$('enterCinema').addEventListener('click',()=>{const intro=$('introCurtain');if(!intro||intro.classList.contains('opening'))return;intro.classList.add('opening');document.body.classList.remove('intro-active');setTimeout(()=>intro.remove(),1650);});$('allNav').addEventListener('click',()=>{view='all';searchValue='';selectedCategory='全部';render()});$('statsNav').addEventListener('click',()=>{view='stats';render()});$('journalNav').addEventListener('click',()=>{view='journal';journalOpened=false;journalSearch='';journalOrder='oldest';journalIndex=0;journalSpreadHasBeenShown=false;render()});$('mapNav').addEventListener('click',()=>{view='map';render()});$('searchToggle').addEventListener('click',()=>{view='all';render();$('inlineSearch')?.focus()});$('exportBtn').addEventListener('click',exportBackup);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',importBackup);
 async function exportBackup(){
  const payload={app:'THE CORNER',backupFormat:'escapist-coner-full-backup',schemaVersion:2,exportedAt:new Date().toISOString(),appVersion:'1.1',settings:{...settings},summary:{recordCount:records.length,posterCount:records.filter(r=>typeof r.poster==='string'&&r.poster.startsWith('data:image/')).length,reviewCount:records.filter(r=>typeof r.review==='string'&&r.review.trim()).length},records:records.map(r=>({...r}))};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
