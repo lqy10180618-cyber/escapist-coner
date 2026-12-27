@@ -829,6 +829,79 @@ body.atlas-view{color-scheme:dark;--bg:#090b11;--bg2:#0e111a;--panel:#121622;--p
 .globe-hint{font-size:9px;color:var(--faint);text-align:center;margin:2px 0 14px;letter-spacing:.04em}
 @media(max-width:850px){.globe-stage{height:min(105vw,560px);min-height:350px}.globe-hud{left:8px;right:8px;top:8px}.globe-hud-label,.globe-hud-reset{font-size:7px;padding:7px 9px}}
 
+
+/* Dedicated atlas composition: visual reference is the archive palette, not the all-titles layout. */
+body.atlas-view .main{max-width:none;padding:34px clamp(20px,4.4vw,70px) 65px}
+body.atlas-view .app-shell{background:radial-gradient(ellipse at 74% 23%,rgba(109,104,190,.09),transparent 42%),var(--bg)}
+.atlas-page{width:min(1500px,100%);margin:0 auto}
+.atlas-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:8px 2px 27px;border-bottom:1px solid var(--line)}
+.atlas-eyebrow,.atlas-section-kicker{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--faint)}
+.atlas-eyebrow span{color:var(--accent);padding:0 6px}
+.atlas-head-copy h1{font-family:var(--serif);font-weight:500;font-size:clamp(39px,4.8vw,59px);letter-spacing:.08em;color:var(--text);margin:14px 0 8px}
+.atlas-head-copy p{margin:0;color:var(--muted);font-family:var(--serif);font-size:13px;letter-spacing:.09em}
+.atlas-head-stat{min-width:210px;text-align:right;padding:0 2px 2px}
+.atlas-head-stat>span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:var(--faint)}
+.atlas-head-stat strong{display:block;margin:9px 0 3px;font-family:var(--serif);font-size:29px;font-weight:500;color:var(--text)}
+.atlas-head-stat strong small{font-family:var(--mono);font-size:8px;font-weight:400;letter-spacing:.11em;color:var(--muted)}
+.atlas-head-stat i{font-style:normal;font-size:9px;color:var(--muted)}
+.atlas-globe-panel{position:relative;margin-top:25px;border:1px solid var(--line);border-radius:17px;background:radial-gradient(ellipse at 50% 54%,rgba(119,112,197,.12),transparent 50%),linear-gradient(155deg,var(--panel),var(--bg2));box-shadow:var(--shadow);overflow:hidden}
+.atlas-globe-panel:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 28%,rgba(166,166,255,.028) 50%,transparent 72%)}
+.atlas-globe-head{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:24px 28px 0}
+.atlas-globe-head h2{font-family:var(--serif);font-weight:500;font-size:21px;letter-spacing:.07em;color:var(--text);margin:9px 0 5px}
+.atlas-globe-head p{font-size:10px;line-height:1.7;color:var(--muted);margin:0}
+.atlas-globe-actions{display:flex;align-items:center;gap:14px}
+.atlas-globe-coordinate{font-family:var(--mono);font-size:8px;letter-spacing:.13em;color:var(--faint);white-space:nowrap}
+.atlas-globe-actions .globe-hud-reset{background:var(--panel2);border-color:var(--line2);color:var(--muted)}
+.globe-stage{height:clamp(470px,55vw,660px);min-height:470px;max-height:660px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;touch-action:none}
+.globe-stage:before{content:"";position:absolute;width:min(64%,670px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(145,137,224,.10),rgba(109,105,183,.045) 54%,transparent 72%);filter:blur(18px);pointer-events:none}
+#worldGlobeCanvas{position:relative;z-index:1;display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#worldGlobeCanvas.is-dragging{cursor:grabbing}
+.globe-top-label,.globe-bottom-label{position:absolute;z-index:2;left:28px;right:28px;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--faint);pointer-events:none}
+.globe-top-label{top:20px;text-align:center}
+.globe-top-label span{color:var(--accent);padding:0 6px}
+.globe-bottom-label{bottom:18px;text-align:center}
+.globe-bottom-label span{color:var(--accent);margin-right:8px}
+.atlas-globe-foot{position:relative;z-index:2;display:flex;justify-content:space-between;gap:12px;padding:13px 28px 17px;border-top:1px solid var(--line);font-size:9px;color:var(--muted)}
+.atlas-globe-foot b{color:var(--text);font-weight:600}
+.atlas-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(166,166,255,.65);margin-right:5px}
+.atlas-lower-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,.65fr);gap:18px;margin-top:20px}
+.atlas-country-panel,.atlas-note-panel{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:22px 24px}
+.atlas-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.atlas-section-head h2,.atlas-note-panel h2{font-family:var(--serif);font-weight:500;font-size:21px;color:var(--text);letter-spacing:.06em;margin:8px 0 0}
+.atlas-section-head>span{font-family:var(--mono);font-size:8px;letter-spacing:.13em;color:var(--faint)}
+.atlas-country-panel .map-country-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.atlas-country-panel .map-country-chip{padding:11px 12px;background:var(--bg2)}
+.atlas-note-panel h2{font-size:26px;margin:17px 0 10px}
+.atlas-note-panel>p{font-family:var(--serif);font-size:12px;line-height:1.9;color:var(--muted);margin:0}
+.atlas-note-divider{height:1px;background:var(--line);margin:19px 0}
+.atlas-note-stat{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:10px;color:var(--muted)}
+.atlas-note-stat strong{font-family:var(--serif);font-size:20px;font-weight:500;color:var(--text)}
+.atlas-note-panel>p.atlas-note-small{font-family:var(--sans);font-size:9px;color:var(--faint);line-height:1.8}
+.atlas-region-line{font-family:var(--mono);font-size:8px;line-height:1.8;letter-spacing:.1em;color:var(--accent);margin-top:13px}
+.atlas-page .map-unmatched{margin-top:17px;background:var(--bg2);border-color:var(--line)}
+.atlas-page .map-unmatched-title{color:var(--muted)}
+.atlas-page .map-unmatched-copy{color:var(--faint)}
+.atlas-page .map-results{margin-top:20px;background:var(--panel);border-color:var(--line2)}
+@media(max-width:900px){
+ body.atlas-view .main{padding:25px 17px 48px}
+ .atlas-globe-head{align-items:flex-start;flex-direction:column;padding:19px 18px 0}
+ .atlas-globe-actions{width:100%;justify-content:space-between}
+ .globe-stage{height:clamp(390px,82vw,570px);min-height:390px}
+ .atlas-lower-grid{grid-template-columns:1fr}
+ .atlas-country-panel,.atlas-note-panel{padding:18px}
+ .atlas-globe-foot{padding:12px 17px 15px}
+}
+@media(max-width:560px){
+ .atlas-page-head{align-items:flex-start;flex-direction:column;padding-bottom:18px}
+ .atlas-head-stat{text-align:left;min-width:0}
+ .atlas-head-stat strong{font-size:24px}
+ .atlas-globe-head h2{font-size:19px}
+ .globe-stage{height:390px;min-height:390px}
+ .atlas-country-panel .map-country-list{grid-template-columns:1fr}
+ .atlas-globe-foot{flex-direction:column}
+ .globe-top-label,.globe-bottom-label{left:8px;right:8px;font-size:7px}
+}
+
 </style>
 </head>
 <body class="intro-active">
@@ -891,6 +964,7 @@ body.atlas-view{color-scheme:dark;--bg:#090b11;--bg2:#0e111a;--panel:#121622;--p
   <div class="field"><label for="episodesInput">总集数（集）</label><input id="episodesInput" type="number" min="1" max="10000" placeholder="剧集 / 动漫填写"/></div>
   <div class="field"><label for="episodeDurationInput">单集时长（分钟）</label><input id="episodeDurationInput" type="number" min="1" max="600" placeholder="选填"/></div>
   <div class="field"><label for="tagsInput">自定义标签（用逗号分隔）</label><input id="tagsInput" maxlength="140" placeholder="例如 悬疑、治愈、成长"/></div>
+  <div class="field full"><label for="recordReviewInput">观后感 / PERSONAL REFLECTION（选填）</label><textarea id="recordReviewInput" rows="5" placeholder="记录看完这部作品之后的感受……"></textarea><small class="record-review-hint">这里填写的内容会自动同步到「观影手记」，也可以之后在手记中继续编辑。</small></div>
   <div class="field full"><label>海报图片 / POSTER</label><div class="poster-upload"><div class="upload-preview" id="uploadPreview">POSTER<br>PREVIEW</div><div class="upload-copy"><input type="file" id="posterFile" accept="image/*" hidden/><button type="button" id="choosePoster">上传自己的海报</button><span>支持 JPG / PNG / WEBP；图片会压缩后保存在本地。</span></div></div></div>
 </div><div class="form-foot"><small>* 必填信息。观后感可在作品详情页随时补充。</small><div class="form-buttons"><button type="button" class="cancel-btn" id="formCancel">取消</button><button type="submit" class="save-btn">保存到档案</button></div></div></form></div></div>
 <div class="modal-backdrop" id="reviewBackdrop" role="dialog" aria-modal="true" aria-label="编辑观后感"><div class="modal note-editor"><button class="modal-close" id="reviewClose" aria-label="关闭">×</button><h2 class="form-title" style="margin-bottom:7px">写下观影之后</h2><div class="form-sub">A NOTE TO YOUR FUTURE SELF</div><textarea id="reviewInput" placeholder="那些画面、台词、情绪，或只有自己才懂的瞬间……"></textarea><div class="form-foot"><small>不限字数 · 自动保存到本地档案</small><div class="form-buttons"><button class="cancel-btn" id="reviewCancel">取消</button><button class="save-btn" id="reviewSave">保存便签</button></div></div></div></div>
@@ -1023,8 +1097,20 @@ function journalRecords(){
   return terms.every(term=>hay.includes(term));
  });
 }
+
+function setReviewText(record,value){
+ const oldText=String(record.review||''),nextText=String(value??''),now=new Date().toISOString();
+ const wasWritten=oldText.trim().length>0,willBeWritten=nextText.trim().length>0;
+ record.review=nextText;
+ if(willBeWritten){
+  if(!record.reviewCreatedAt)record.reviewCreatedAt=wasWritten?(record.reviewUpdated||record.updatedAt||record.createdAt||now):now;
+  record.reviewUpdated=now;
+ }else{
+  record.reviewCreatedAt=null;record.reviewUpdated=null;
+ }
+}
 function journalDate(r){
- const value=r.createdAt||r.updatedAt;
+ const value=r.reviewCreatedAt||r.reviewUpdated||r.createdAt||r.updatedAt;
  if(!value)return '记录时间未保存';
  const d=new Date(value);
  return Number.isNaN(d.getTime())?'记录时间未保存':d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
@@ -1082,7 +1168,7 @@ function handleJournalNoteInput(){
  const localCursor=note.selectionStart??note.value.length;
  const updatedText=oldText.slice(0,range.start)+note.value+oldText.slice(range.end);
  const globalCursor=range.start+localCursor;
- record.review=updatedText;record.reviewUpdated=new Date().toISOString();scheduleJournalSave(record);
+ setReviewText(record,updatedText);scheduleJournalSave(record);
  const newRanges=journalReviewPageRanges(updatedText,journalNoteAvailableWidth($('journalDynamicResults')));
  const nextPage=journalPageForOffset(newRanges,globalCursor),nextRange=newRanges[nextPage];
  const nextChunk=updatedText.slice(nextRange.start,nextRange.end);
@@ -1608,11 +1694,6 @@ function renderMap(root){
  const regions=new Set(mapped.map(row=>row.geo.region));
  const allCountryRows=[...mapped,...unmapped].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'));
  const maxCount=Math.max(1,...allCountryRows.map(row=>row.count));
- const dots=mapped.slice().sort((a,b)=>a.count-b.count).map(row=>{
-  const [x,y]=projectAtlasPoint(row.geo.lon,row.geo.lat);
-  const radius=(3.2+Math.min(6.5,Math.sqrt(row.count)*1.35)).toFixed(1);
-  return '<g class="world-dot" tabindex="0" role="button" aria-label="'+escapeHtml(row.name+'，'+row.count+' 部作品')+'" data-map-country="'+escapeHtml(row.name)+'"><circle class="world-dot-halo" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(Number(radius)*3.0).toFixed(1)+'"/><circle class="world-dot-glow" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(Number(radius)*2.0).toFixed(1)+'"/><circle class="world-dot-core" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+radius+'"/><circle class="world-dot-center" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.1"/><title>'+escapeHtml(row.name+' · '+row.count+' 部')+'</title></g>';
- }).join('');
  const globeFeatures=(Array.isArray(window.ESCAPIST_GLOBE_DATA)?window.ESCAPIST_GLOBE_DATA:[]).map(feature=>{const row=allCountryRows.find(item=>featureMatchesCountry(feature,item.name));return row?{...feature,row}:null}).filter(Boolean);
  const countryList=mapped.map(row=>{
   const width=(row.count/maxCount*100).toFixed(1);
@@ -1620,19 +1701,14 @@ function renderMap(root){
  }).join('');
  const unmatchedList=unmapped.map(row=>'<button class="map-country-chip" type="button" data-map-country="'+escapeHtml(row.name)+'"><span>'+escapeHtml(row.name)+'</span><strong>'+row.count+' 部</strong></button>').join('');
  const topRegionText=[...regions].sort().join(' · ')||'等待作品记录';
- root.innerHTML='<div class="page-head"><div><h1 class="page-title">观影地图</h1><div class="page-subtitle">A WORLD OF STORIES, ONE DOT AT A TIME.</div></div></div>'+
-  '<div class="map-overview">'+
-   '<div class="map-overview-card"><div class="map-overview-label">COUNTRIES / REGIONS</div><div class="map-overview-value">'+countryMap.size+'</div><div class="map-overview-note">档案中出现的国家与地区</div></div>'+
-   '<div class="map-overview-card"><div class="map-overview-label">MAPPED LOCATIONS</div><div class="map-overview-value">'+mapped.length+'</div><div class="map-overview-note">已匹配到地图坐标的位置</div></div>'+
-   '<div class="map-overview-card"><div class="map-overview-label">TITLES IN ARCHIVE</div><div class="map-overview-value">'+records.length+'</div><div class="map-overview-note">覆盖 '+regions.size+' 个地理区域 · '+escapeHtml(topRegionText)+'</div></div>'+
-  '</div>'+
-  '<section class="worldmap-card"><div class="worldmap-header"><div><h2 class="worldmap-title">Where the stories come from</h2><div class="worldmap-description">地图使用真实国家边界轮廓。已记录的国家会以雾紫色轻微高亮，光点表示你的观影足迹，记录越多，光点越明亮。</div></div><div class="worldmap-coordinate">MOLLWEIDE · NATURAL EARTH 1:50M<br>PERSONAL FILM ATLAS</div></div>'+
-  '<div class="worldmap-wrap globe-stage"><div class="globe-hud"><span class="globe-hud-label">DRAG TO ROTATE · SCROLL TO ZOOM</span><button class="globe-hud-reset" id="globeReset" type="button">重置视角</button></div><canvas id="worldGlobeCanvas" aria-label="可旋转的三维观影地球" role="img"></canvas></div><div class="globe-hint">按住鼠标或触控拖动旋转地球 · 滚轮缩放 · 点击国家表面或光点查看对应影片</div><div class="worldmap-legend"><span class="worldmap-legend-dot"></span><span>雾紫色国家：有观影记录 · 发光标记：作品数量与位置</span></div></section>'+
-  '<div class="map-detail-grid"><section class="map-list-section"><h3 class="map-list-title">观影足迹 · 国家 / 地区</h3><div class="map-country-list">'+(countryList||'<div class="stats-empty">添加作品后，国家与地区会显示在这里。</div>')+'</div></section>'+
-  '<section class="map-list-section"><h3 class="map-list-title">地图说明</h3><div class="stats-footnote">地图基于 Natural Earth 1:50m 世界国家边界数据绘制。每个国家按作品记录次数计算；同一条记录填写多个国家时，会分别计入各地。光点按国家或地区的大致地理中心定位；极小岛屿及部分争议地区可能无法在全球视图中单独辨认。<br><br>当前已识别的主要区域：'+escapeHtml(topRegionText)+'。</div>'+
-  (unmapped.length?'<div class="map-unmatched"><div class="map-unmatched-title">尚未匹配到地图坐标</div><div class="map-unmatched-copy">这些地区仍保留在统计和作品筛选中；补充别名映射后即可显示光点，不会被错误放置。</div><div class="map-country-list">'+unmatchedList+'</div></div>':'')+
-  '</section></div><div class="map-results" id="mapResultPane" aria-live="polite"></div>'+
-  '<div class="map-source-note">地图由本地静态边界数据绘制；不依赖在线地图瓦片，也不会上传你的观影记录。Natural Earth 数据为公有领域制图数据。</div>';
+ root.innerHTML='<div class="atlas-page">'+
+  '<header class="atlas-page-head"><div class="atlas-head-copy"><div class="atlas-eyebrow">PERSONAL FILM ATLAS <span>／</span> THE WORLD IN FRAMES</div><h1>观影地图</h1><p>把看过的故事，放回它们所在的世界。</p></div><div class="atlas-head-stat"><span>YOUR VIEWING WORLD</span><strong>'+countryMap.size+' <small>COUNTRIES & REGIONS</small></strong><i>'+records.length+' 部作品 · '+regions.size+' 个地理区域</i></div></header>'+
+  '<section class="atlas-globe-panel"><div class="atlas-globe-head"><div><div class="atlas-section-kicker">01 / INTERACTIVE GLOBE</div><h2>从你的观影足迹，重新看世界</h2><p>有记录的国家会被轻柔点亮。旋转地球，探索不同地区的观影记忆。</p></div><div class="atlas-globe-actions"><span class="atlas-globe-coordinate">NATURAL EARTH · 1:50M</span><button class="globe-hud-reset" id="globeReset" type="button">重置视角 ↺</button></div></div>'+
+  '<div class="globe-stage"><div class="globe-top-label">DRAG TO ROTATE <span>·</span> SCROLL TO ZOOM</div><canvas id="worldGlobeCanvas" aria-label="可旋转的三维观影地球" role="img"></canvas><div class="globe-bottom-label"><span>360°</span> PERSONAL VIEWING ATLAS</div></div>'+
+  '<div class="atlas-globe-foot"><span><i class="atlas-live-dot"></i> <b>'+mapped.length+'</b> 个已定位国家 / 地区</span><span>拖动旋转 · 滚轮缩放 · 点击光点或国家查看影片</span></div></section>'+
+  '<div class="atlas-lower-grid"><section class="atlas-country-panel"><div class="atlas-section-head"><div><div class="atlas-section-kicker">02 / VIEWING FOOTPRINTS</div><h2>观影足迹</h2></div><span>'+mapped.length+' LOCATIONS</span></div><div class="atlas-country-list">'+(countryList||'<div class="stats-empty">添加作品后，你的观影足迹会显示在这里。</div>')+'</div>'+(unmapped.length?'<div class="map-unmatched"><div class="map-unmatched-title">尚未匹配到地图坐标</div><div class="map-unmatched-copy">这些地区仍保留在作品记录中。点击标签仍可查看影片。</div><div class="atlas-country-list">'+unmatchedList+'</div></div>':'')+'</section>'+
+  '<aside class="atlas-note-panel"><div class="atlas-section-kicker">03 / YOUR CINEMA, EVERYWHERE</div><h2>故事没有边界。</h2><p>每一枚光点，都是你曾经抵达的一段故事。光点大小随该地区的作品数量变化。</p><div class="atlas-note-divider"></div><div class="atlas-note-stat"><span>作品总量</span><strong>'+records.length+'</strong></div><div class="atlas-note-stat"><span>已覆盖区域</span><strong>'+regions.size+'</strong></div><div class="atlas-note-divider"></div><p class="atlas-note-small">地图使用 Natural Earth 1:50m 国家轮廓数据。地图在本地绘制，不会上传你的个人观影记录。</p><div class="atlas-region-line">'+escapeHtml(topRegionText||'')+'</div></aside></div>'+
+  '<div class="map-results" id="mapResultPane" aria-live="polite"></div></div>';
  root.querySelectorAll('[data-map-country]').forEach(button=>{
   const selectCountry=()=>showStatResults('all','country',button.dataset.mapCountry,'mapResultPane');
   button.addEventListener('click',selectCountry);
@@ -1643,14 +1719,30 @@ function renderMap(root){
 
 function openDetail(r){const backdrop=$('detailBackdrop');$('detailContent').innerHTML=`<div class="detail-layout"><div class="detail-cover">${posterHTML(r)}</div><div class="detail-content"><div class="detail-eyebrow">WATCHED IN ${r.watchedYear} · ${escapeHtml(r.category)}</div><h2 class="detail-title">${escapeHtml(r.title)}</h2><div class="detail-stars">${stars(r.rating)} <span style="font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:0">${Number(r.rating||0).toFixed(1)} / 5</span></div><div class="detail-meta"><span>出品年份 ${r.releaseYear}</span><span>${escapeHtml(r.country)}</span><span>${escapeHtml(r.category)}</span><span>${fmtDuration(r)}</span>${r.tags?.length?`<span>${r.tags.map(t=>'#'+escapeHtml(t)).join(' ')}</span>`:''}</div><div class="detail-description">这部作品被收录在你的 ${r.watchedYear} 年度档案中。<br>在这里留下当时的感受，给未来的自己保存一份观影记忆。</div><div class="review-note"><div class="note-head"><span>My Review</span><small>PERSONAL NOTE</small></div><div class="note-body ${r.review?'':'note-empty'}">${r.review?escapeHtml(r.review):'还没有写下观后感。\n点击下方按钮，把看完之后的感受留在这里。'}</div><div class="note-date">${r.reviewUpdated?new Date(r.reviewUpdated).toLocaleDateString('zh-CN'):'A NOTE FOR LATER'}</div></div><div class="detail-actions"><button class="danger-btn" id="deleteDetail">删除作品</button><button class="cancel-btn" id="editDetail">编辑资料</button><button class="small-primary" id="editReview">${r.review?'编辑观后感':'写下观后感'}</button></div></div></div>`;backdrop.classList.add('show');$('detailClose').focus();$('editDetail').addEventListener('click',()=>{closeDetail();openForm(r)});$('editReview').addEventListener('click',()=>openReview(r));$('deleteDetail').addEventListener('click',async()=>{if(!confirm(`确定从档案中删除《${r.title}》吗？`))return;await deleteRecord(r.id);closeDetail();render();toast('作品已删除')});}
 function closeDetail(){$('detailBackdrop').classList.remove('show')}
-function openForm(r=null){formPoster=r?.poster||null;formRating=Number(r?.rating??4);$('formHeading').textContent=r?'编辑作品资料':'收录一段故事';$('editId').value=r?.id||'';$('titleInput').value=r?.title||'';$('releaseYear').value=r?.releaseYear||new Date().getFullYear();$('watchedYear').value=r?.watchedYear||currentYear||new Date().getFullYear();$('countryInput').value=r?.country||'';$('categoryInput').value=r?.category||'电影';$('durationInput').value=r?.duration||'';$('episodesInput').value=r?.episodes||'';$('episodeDurationInput').value=r?.episodeDuration||'';$('tagsInput').value=(r?.tags||[]).join('、');$('uploadPreview').innerHTML=formPoster?`<img src="${formPoster}" alt="海报预览"/>`:'POSTER<br>PREVIEW';renderRatingPicker();$('formBackdrop').classList.add('show');$('titleInput').focus()}
+function openForm(r=null){formPoster=r?.poster||null;formRating=Number(r?.rating??4);$('formHeading').textContent=r?'编辑作品资料':'收录一段故事';$('editId').value=r?.id||'';$('titleInput').value=r?.title||'';$('releaseYear').value=r?.releaseYear||new Date().getFullYear();$('watchedYear').value=r?.watchedYear||currentYear||new Date().getFullYear();$('countryInput').value=r?.country||'';$('categoryInput').value=r?.category||'电影';$('durationInput').value=r?.duration||'';$('episodesInput').value=r?.episodes||'';$('episodeDurationInput').value=r?.episodeDuration||'';$('tagsInput').value=(r?.tags||[]).join('、');$('recordReviewInput').value=r?.review||'';$('uploadPreview').innerHTML=formPoster?`<img src="${formPoster}" alt="海报预览"/>`:'POSTER<br>PREVIEW';renderRatingPicker();$('formBackdrop').classList.add('show');$('titleInput').focus()}
 function renderRatingPicker(){$('ratingPicker').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-rate="${n}" class="${n<=formRating?'active':''}" aria-label="${n} 星">★</button>`).join('')+`<span class="rating-hint">${formRating} / 5</span>`;$('ratingPicker').querySelectorAll('[data-rate]').forEach(b=>b.addEventListener('click',()=>{formRating=Number(b.dataset.rate);renderRatingPicker()}))}
 function closeForm(){$('formBackdrop').classList.remove('show');$('titleForm').reset();formPoster=null}
 async function compressImage(file){if(!file||!file.type.startsWith('image/'))throw new Error('请选择图片文件');if(file.size>20*1024*1024)throw new Error('图片不能超过 20MB');const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});return await new Promise((resolve)=>{const img=new Image();img.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.86))};img.onerror=()=>resolve(url);img.src=url})}
-$('titleForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('titleInput').value.trim(),year=Number($('releaseYear').value),watched=Number($('watchedYear').value),country=$('countryInput').value.trim();if(!title||!country||!year||!watched){toast('请填写必填信息');return}const id=$('editId').value||`title-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,old=records.find(r=>r.id===id);const rec={...(old||{}),id,title,releaseYear:year,watchedYear:watched,country,category:$('categoryInput').value,rating:formRating,duration:Number($('durationInput').value)||0,episodes:Number($('episodesInput').value)||0,episodeDuration:Number($('episodeDurationInput').value)||0,tags:$('tagsInput').value.split(/[，,、]/).map(x=>x.trim()).filter(Boolean),poster:formPoster,review:old?.review||'',demo:false,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};await saveRecord(rec);closeForm();currentYear=watched;view='year';searchValue='';selectedCategory='全部';selectedIndex=sorted(yearRecords(currentYear)).findIndex(x=>x.id===id);await saveSetting('lastYear',currentYear);render();toast(old?'作品资料已更新':'已添加到年度档案')});
+
+$('titleForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const title=$('titleInput').value.trim(),year=Number($('releaseYear').value),watched=Number($('watchedYear').value),country=$('countryInput').value.trim();
+ if(!title||!country||!year||!watched){toast('请填写必填信息');return}
+ const id=$('editId').value||`title-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+ const old=records.find(r=>r.id===id),now=new Date().toISOString();
+ const rec={...(old||{}),id,title,releaseYear:year,watchedYear:watched,country,category:$('categoryInput').value,rating:formRating,
+  duration:Number($('durationInput').value)||0,episodes:Number($('episodesInput').value)||0,episodeDuration:Number($('episodeDurationInput').value)||0,
+  tags:$('tagsInput').value.split(/[，,、]/).map(x=>x.trim()).filter(Boolean),poster:formPoster,review:old?.review||'',
+  demo:false,createdAt:old?.createdAt||now,updatedAt:now};
+ setReviewText(rec,$('recordReviewInput').value);
+ await saveRecord(rec);closeForm();currentYear=watched;view='year';searchValue='';selectedCategory='全部';
+ selectedIndex=sorted(yearRecords(currentYear)).findIndex(x=>x.id===id);
+ await saveSetting('lastYear',currentYear);render();toast(old?'作品资料及观后感已更新':'已添加到年度档案');
+});
+
 $('choosePoster').addEventListener('click',()=>$('posterFile').click());$('posterFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{formPoster=await compressImage(f);$('uploadPreview').innerHTML=`<img src="${formPoster}" alt="海报预览"/>`;toast('海报已载入')}catch(err){toast(err.message||'图片读取失败')}e.target.value=''});
 function openReview(r){reviewTarget=r.id;$('reviewInput').value=r.review||'';closeDetail();$('reviewBackdrop').classList.add('show');$('reviewInput').focus()}
-async function saveReview(){if(!reviewTarget)return;const r=records.find(x=>x.id===reviewTarget);if(!r)return;r.review=$('reviewInput').value;r.reviewUpdated=new Date().toISOString();await saveRecord(r);$('reviewBackdrop').classList.remove('show');openDetail(r);toast('观后感已保存')}
+async function saveReview(){if(!reviewTarget)return;const r=records.find(x=>x.id===reviewTarget);if(!r)return;setReviewText(r,$('reviewInput').value);await saveRecord(r);$('reviewBackdrop').classList.remove('show');openDetail(r);renderSidebar();toast('观后感已保存并同步到观影手记')}
 $('reviewSave').addEventListener('click',saveReview);$('reviewCancel').addEventListener('click',()=>$('reviewBackdrop').classList.remove('show'));$('reviewClose').addEventListener('click',()=>$('reviewBackdrop').classList.remove('show'));
 $('addBtn').addEventListener('click',()=>openForm());$('formClose').addEventListener('click',closeForm);$('formCancel').addEventListener('click',closeForm);$('detailClose').addEventListener('click',closeDetail);$('detailBackdrop').addEventListener('click',e=>{if(e.target===$('detailBackdrop'))closeDetail()});$('formBackdrop').addEventListener('click',e=>{if(e.target===$('formBackdrop'))closeForm()});$('reviewBackdrop').addEventListener('click',e=>{if(e.target===$('reviewBackdrop'))$('reviewBackdrop').classList.remove('show')});
 $('themeToggle').addEventListener('click',async()=>{settings.theme=settings.theme==='dark'?'light':'dark';await saveSetting('theme',settings.theme);applyTheme()});
