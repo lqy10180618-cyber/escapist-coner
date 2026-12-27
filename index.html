@@ -753,6 +753,7 @@ const demoTitles=[
 ];
 let db,records=[],settings={theme:'light',sound:false,sort:'country-year',lastYear:new Date().getFullYear()},currentYear=new Date().getFullYear(),view='year',selectedIndex=0,selectedCategory='全部',searchValue='',formPoster=null,formRating=4,reviewTarget=null,renderToken=0;
 let journalOpened=false,journalSearch='',journalOrder='oldest',journalIndex=0,journalSpreadHasBeenShown=false;
+let journalCurrentRecordId=null;
 function safeGet(key){try{return window.localStorage.getItem(key)}catch{return null}}function safeSet(key,value){try{window.localStorage.setItem(key,value)}catch{}}
 function requestPromise(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}const req=indexedDB.open('TheCornerJournal',1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('titles'))d.createObjectStore('titles',{keyPath:'id'});if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'key'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -851,12 +852,21 @@ async function turnJournalPage(direction){
  setTimeout(finishTurn,980);
 }
 
+function normalizeJournalSearchText(value){
+ return String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim();
+}
 function journalRecords(){
- const needle=journalSearch.trim().toLocaleLowerCase();
+ const needle=normalizeJournalSearchText(journalSearch);
  const ordered=records.map((record,index)=>({record,index,stamp:Date.parse(record.createdAt||record.updatedAt||'')||0}))
   .sort((a,b)=>journalOrder==='newest'?(b.stamp-a.stamp||b.index-a.index):(a.stamp-b.stamp||a.index-b.index))
   .map(x=>x.record);
- return needle?ordered.filter(r=>[r.title,r.country,r.category,r.releaseYear,r.watchedYear,r.review,...(Array.isArray(r.tags)?r.tags:[])].join(' ').toLocaleLowerCase().includes(needle)):ordered;
+ if(!needle)return ordered;
+ const terms=needle.split(' ').filter(Boolean);
+ return ordered.filter(r=>{
+  const searchable=[r.title,r.country,r.category,r.releaseYear,r.watchedYear,r.review,...(Array.isArray(r.tags)?r.tags:[])].join(' ');
+  const hay=normalizeJournalSearchText(searchable);
+  return terms.every(term=>hay.includes(term));
+ });
 }
 function journalDate(r){
  const value=r.createdAt||r.updatedAt;
@@ -864,37 +874,15 @@ function journalDate(r){
  const d=new Date(value);
  return Number.isNaN(d.getTime())?'记录时间未保存':d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
 }
-function renderJournal(root){
- if(!journalOpened){
-  root.innerHTML=`<div class="journal-cover-stage">
-   <div class="journal-leather-book">
-    <div class="journal-cover-spine"></div>
-    <div class="journal-cover-corner journal-corner-tl"></div><div class="journal-cover-corner journal-corner-br"></div>
-    <div class="journal-cover-inner">
-     <div class="journal-cover-mark">ESCAPIST CONER · PRIVATE COLLECTION</div>
-     <div class="journal-cover-ornament">✦</div>
-     <div class="journal-cover-title">观影手记</div>
-     <div class="journal-cover-subtitle">每一部影片，都值得留下自己的那一页。</div>
-     <div class="journal-cover-rule"></div>
-     <div class="journal-cover-count">${records.length} 部作品 · ${records.filter(r=>typeof r.review==='string'&&r.review.trim()).length} 篇感想</div>
-     <button class="journal-open-button" id="journalOpenButton">翻开手记 <span>→</span></button>
-     <div class="journal-cover-footer">A PRIVATE RECORD OF WHAT MOVED ME</div>
-    </div>
-   </div>
-  </div>`;
-  $('journalOpenButton')?.addEventListener('click',()=>{journalOpened=true;journalIndex=0;journalSpreadHasBeenShown=false;render()});
-  return;
- }
+function renderJournalResultArea(){
+ const area=$('journalDynamicResults');
+ if(!area)return;
  const list=journalRecords();
- journalIndex=Math.max(0,Math.min(journalIndex,list.length-1));
- const current=list[journalIndex];
- root.innerHTML=`<div class="journal-workspace">
-  <div class="journal-toolbar">
-   <div class="journal-toolbar-title"><button class="journal-close-book" id="journalCloseBook">‹ 合上手记</button><div><h1>观影手记</h1><p>每部作品，一页记忆 · 按记录时间收藏</p></div></div>
-   <div class="journal-tools"><input id="journalSearchInput" class="journal-search" type="search" placeholder="搜索影片名称、国家或感想…" value="${escapeHtml(journalSearch)}"/><select id="journalOrderSelect" class="journal-order"><option value="oldest">按记录顺序：最早 → 最新</option><option value="newest">按记录顺序：最新 → 最早</option></select></div>
-  </div>
-  <div class="journal-results-line"><span>${list.length} 篇记录</span><span>${journalSearch?'搜索结果':'你的私人观影记忆'}</span></div>
-  ${current?`<div class="journal-book-spread ${journalSpreadHasBeenShown?'journal-spread-settled':''}">
+ journalIndex=list.length?Math.max(0,Math.min(journalIndex,list.length-1)):0;
+ const current=list[journalIndex]||null;
+ journalCurrentRecordId=current?.id||null;
+ area.innerHTML=`<div class="journal-results-line"><span>${list.length} 篇记录</span><span>${journalSearch?'搜索结果':'你的私人观影记忆'}</span></div>
+ ${current?`<div class="journal-book-spread ${journalSpreadHasBeenShown?'journal-spread-settled':''}">
    <div class="journal-book-shadow"></div><div class="journal-book-binding"></div>
    <article class="journal-page journal-left-page">
     <div class="journal-page-top"><span>ESCAPIST CONER</span><span>NO. ${String(journalIndex+1).padStart(3,'0')}</span></div>
@@ -922,27 +910,78 @@ function renderJournal(root){
     <div class="journal-page-actions"><button id="journalSaveNote" class="journal-save-note">保存这一页</button><div class="journal-page-nav"><button id="journalPrev" ${journalIndex===0?'disabled':''}>← 上一部</button><span>${journalIndex+1} / ${list.length}</span><button id="journalNext" ${journalIndex>=list.length-1?'disabled':''}>下一部 →</button></div></div>
    </article>
   </div>`:`<div class="journal-empty-page"><div class="journal-empty-title">${journalSearch?'没有找到匹配的影片':'这本手记还是空白的'}</div><p>${journalSearch?'试试其他影片名称、国家或感想关键词。':'添加一部作品后，就可以在这里为它留下一页感想。'}</p></div>`}
- </div>`;
- const noteInput=$('journalNoteInput');
- if(noteInput){const grow=()=>{noteInput.style.height='auto';noteInput.style.height=Math.max(360,noteInput.scrollHeight)+'px'};noteInput.addEventListener('input',grow);grow()}
- const search=$('journalSearchInput');
- if(search)search.addEventListener('input',e=>{journalSearch=e.target.value;journalIndex=0;renderJournalDebounced()});
- const order=$('journalOrderSelect');
- if(order){order.value=journalOrder;order.addEventListener('change',e=>{journalOrder=e.target.value;journalIndex=0;render()})}
- $('journalCloseBook')?.addEventListener('click',()=>{journalOpened=false;journalSpreadHasBeenShown=false;render()});
+ `;
+ const note=$('journalNoteInput');
+ if(note){
+  const grow=()=>{note.style.height='auto';note.style.height=Math.max(360,note.scrollHeight)+'px'};
+  note.addEventListener('input',grow);
+  note.addEventListener('blur',saveJournalDraft);
+  grow();
+ }
  $('journalOpenDetail')?.addEventListener('click',()=>current&&openDetail(current));
  $('journalPrev')?.addEventListener('click',()=>turnJournalPage(-1));
  $('journalNext')?.addEventListener('click',()=>turnJournalPage(1));
- $('journalSaveNote')?.addEventListener('click',async()=>{const r=records.find(x=>x.id===current.id);if(!r)return;r.review=$('journalNoteInput').value;r.reviewUpdated=new Date().toISOString();await saveRecord(r);renderSidebar();toast('这一页观影感想已保存')});
- if(current)journalSpreadHasBeenShown=true;
+ $('journalSaveNote')?.addEventListener('click',async()=>{
+  const r=records.find(x=>x.id===journalCurrentRecordId);
+  if(!r)return;
+  r.review=$('journalNoteInput').value;
+  r.reviewUpdated=new Date().toISOString();
+  await saveRecord(r);
+  renderSidebar();
+  toast('这一页观影感想已保存');
+ });
 }
-let journalSearchTimer;
-function renderJournalDebounced(){
- const active=document.activeElement,start=active?.selectionStart??null,end=active?.selectionEnd??null;
- clearTimeout(journalSearchTimer);
- journalSearchTimer=setTimeout(()=>{render();const input=$('journalSearchInput');if(input){input.focus({preventScroll:true});if(start!==null)input.setSelectionRange(start,end??start)}},160);
+async function saveJournalDraft(){
+ const note=$('journalNoteInput');
+ const r=records.find(x=>x.id===journalCurrentRecordId);
+ if(!note||!r||note.value===String(r.review||''))return;
+ r.review=note.value;
+ r.reviewUpdated=new Date().toISOString();
+ await saveRecord(r);
+ renderSidebar();
 }
-
+function renderJournal(root){
+ if(!journalOpened){
+  root.innerHTML=`<div class="journal-cover-stage">
+   <div class="journal-leather-book">
+    <div class="journal-cover-spine"></div>
+    <div class="journal-cover-corner journal-corner-tl"></div><div class="journal-cover-corner journal-corner-br"></div>
+    <div class="journal-cover-inner">
+     <div class="journal-cover-mark">ESCAPIST CONER · PRIVATE COLLECTION</div>
+     <div class="journal-cover-ornament">✦</div>
+     <div class="journal-cover-title">观影手记</div>
+     <div class="journal-cover-subtitle">每一部影片，都值得留下自己的那一页。</div>
+     <div class="journal-cover-rule"></div>
+     <div class="journal-cover-count">${records.length} 部作品 · ${records.filter(r=>typeof r.review==='string'&&r.review.trim()).length} 篇感想</div>
+     <button class="journal-open-button" id="journalOpenButton">翻开手记 <span>→</span></button>
+     <div class="journal-cover-footer">A PRIVATE RECORD OF WHAT MOVED ME</div>
+    </div>
+   </div>
+  </div>`;
+  $('journalOpenButton')?.addEventListener('click',()=>{journalOpened=true;journalIndex=0;journalSpreadHasBeenShown=false;render()});
+  return;
+ }
+ root.innerHTML=`<div class="journal-workspace">
+  <div class="journal-toolbar">
+   <div class="journal-toolbar-title"><button class="journal-close-book" id="journalCloseBook">‹ 合上手记</button><div><h1>观影手记</h1><p>每部作品，一页记忆 · 按记录时间收藏</p></div></div>
+   <div class="journal-tools"><input id="journalSearchInput" class="journal-search" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="搜索影片名称、国家或感想…" value="${escapeHtml(journalSearch)}"/><select id="journalOrderSelect" class="journal-order"><option value="oldest">按记录顺序：最早 → 最新</option><option value="newest">按记录顺序：最新 → 最早</option></select></div>
+  </div>
+  <div id="journalDynamicResults"></div>
+ </div>`;
+ const search=$('journalSearchInput');
+ if(search){
+  let composing=false;
+  const update=()=>{journalSearch=search.value;journalIndex=0;renderJournalResultArea()};
+  search.addEventListener('compositionstart',()=>{composing=true});
+  search.addEventListener('compositionend',()=>{composing=false;update()});
+  search.addEventListener('input',e=>{journalSearch=search.value;if(composing||e.isComposing)return;journalIndex=0;renderJournalResultArea()});
+ }
+ const order=$('journalOrderSelect');
+ if(order){order.value=journalOrder;order.addEventListener('change',e=>{journalOrder=e.target.value;journalIndex=0;renderJournalResultArea()})}
+ $('journalCloseBook')?.addEventListener('click',()=>{journalOpened=false;journalSpreadHasBeenShown=false;render()});
+ renderJournalResultArea();
+ if(journalCurrentRecordId)journalSpreadHasBeenShown=true;
+}
 function render(){document.body.classList.toggle('cinema-fit',view==='year');renderSidebar();const root=$('pageContent');if(view==='year')renderYear(root);else if(view==='all')renderAll(root);else if(view==='journal')renderJournal(root);else renderStats(root);}
 function renderYear(root){const all=sorted(yearRecords(currentYear));const filtered=all.filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue));const stats=buildStats(filtered);selectedIndex=Math.max(0,Math.min(selectedIndex,filtered.length-1));const sel=filtered[selectedIndex];root.innerHTML=`<div class="page-head"><div><h1 class="page-title">${currentYear}</h1><div class="page-subtitle">这一年，留在记忆里的故事。</div></div><div class="page-tools"><input class="search-input" id="inlineSearch" placeholder="搜索作品 / 国家" value="${escapeHtml(searchValue)}"/><select class="sort-select" id="sortSelect"><option value="country-year">排序：国家 / 出品年份 ↑</option><option value="release-asc">排序：出品年份 ↑</option><option value="release-desc">排序：出品年份 ↓</option><option value="rating">排序：个人评分 ↓</option><option value="added">排序：最近添加</option></select></div></div>
 <div class="summary-row"><div class="summary-item"><span class="summary-num">${stats.count}</span> 部作品</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${hoursLabel(stats.minutes)}</span> 观影时长</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${stats.rating?stats.rating.toFixed(1):'—'}</span> 平均评分</div></div>
