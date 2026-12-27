@@ -705,6 +705,8 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
 .stats-footnote{font-size:9px;color:var(--faint);line-height:1.8;margin-top:12px}
 .stats-empty{padding:27px 20px;border:1px dashed var(--line2);border-radius:12px;color:var(--muted);font-size:11px;text-align:center}
 
+/* Keep the complete atlas shell dark, even when the archive's global light theme is selected. */
+body.atlas-view{color-scheme:dark;--bg:#090b11;--bg2:#0e111a;--panel:#121622;--panel2:#171c2a;--line:rgba(214,221,245,.1);--line2:rgba(214,221,245,.17);--text:#eef0f7;--muted:#949bad;--faint:#60697b;--accent:#a6a6ff;--accent2:#7d83e8;--gold:#e9c37b;--shadow:0 25px 80px rgba(0,0,0,.45);background:radial-gradient(ellipse at 72% 4%,rgba(63,68,130,.18),transparent 34%),radial-gradient(ellipse at 16% 60%,rgba(30,47,84,.12),transparent 40%),var(--bg)}
 /* A separate, dark atlas view using the same indigo / graphite palette as the cinema archive. */
 .map-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
 .map-overview-card{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:17px 19px}
@@ -1070,7 +1072,7 @@ function renderJournal(root){
  renderJournalResultArea();
  if(journalCurrentRecordId)journalSpreadHasBeenShown=true;
 }
-function render(){document.body.classList.toggle('cinema-fit',view==='year');renderSidebar();const root=$('pageContent');if(view==='year')renderYear(root);else if(view==='all')renderAll(root);else if(view==='journal')renderJournal(root);else if(view==='map')renderMap(root);else renderStats(root);}
+function render(){document.body.classList.toggle('cinema-fit',view==='year');document.body.classList.toggle('atlas-view',view==='map');renderSidebar();const root=$('pageContent');if(view==='year')renderYear(root);else if(view==='all')renderAll(root);else if(view==='journal')renderJournal(root);else if(view==='map')renderMap(root);else renderStats(root);}
 function renderYear(root){const all=sorted(yearRecords(currentYear));const filtered=all.filter(r=>(selectedCategory==='全部'||r.category===selectedCategory)&&matchesSearch(r,searchValue));const stats=buildStats(filtered);selectedIndex=Math.max(0,Math.min(selectedIndex,filtered.length-1));const sel=filtered[selectedIndex];root.innerHTML=`<div class="page-head"><div><h1 class="page-title">${currentYear}</h1><div class="page-subtitle">这一年，留在记忆里的故事。</div></div><div class="page-tools"><input class="search-input" id="inlineSearch" placeholder="搜索作品 / 国家" value="${escapeHtml(searchValue)}"/><select class="sort-select" id="sortSelect"><option value="country-year">排序：国家 / 出品年份 ↑</option><option value="release-asc">排序：出品年份 ↑</option><option value="release-desc">排序：出品年份 ↓</option><option value="rating">排序：个人评分 ↓</option><option value="added">排序：最近添加</option></select></div></div>
 <div class="summary-row"><div class="summary-item"><span class="summary-num">${stats.count}</span> 部作品</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${hoursLabel(stats.minutes)}</span> 观影时长</div><span class="summary-sep"></span><div class="summary-item"><span class="summary-num">${stats.rating?stats.rating.toFixed(1):'—'}</span> 平均评分</div></div>
 ${records.some(r=>r.demo)?`<div class="example-banner"><span>当前包含用于展示功能的示例作品。你可以直接添加自己的条目，也可以清除示例内容。</span><button id="clearDemo">清除示例记录</button></div>`:''}
