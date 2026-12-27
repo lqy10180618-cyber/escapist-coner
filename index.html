@@ -123,7 +123,7 @@ body[data-theme="dark"] .primary-btn{background:linear-gradient(120deg,#8d424f,#
   repeating-linear-gradient(90deg,transparent 0 14px,rgba(0,0,0,.18) 14px 20px,transparent 20px 76px),
   linear-gradient(180deg,rgba(108,35,47,.12),rgba(17,6,12,.8));pointer-events:none}
 .spotlight-beam{position:absolute;z-index:1;top:-5%;left:50%;width:62%;height:95%;transform:translateX(-50%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);background:radial-gradient(ellipse at 50% 5%,rgba(255,222,166,.2),rgba(221,171,111,.08) 48%,transparent 76%);filter:blur(13px);opacity:.58;pointer-events:none;mix-blend-mode:screen}
-.poster-card{top:76%;z-index:var(--z)}
+.poster-card{top:68%;z-index:var(--z)}
 .poster-face{border-color:rgba(239,211,167,.26);box-shadow:0 25px 46px rgba(0,0,0,.48),inset 0 0 0 1px rgba(255,255,255,.055)}
 .poster-card.selected .poster-face{box-shadow:0 28px 70px rgba(0,0,0,.58),0 0 0 1px rgba(243,208,145,.74),0 0 42px rgba(235,183,112,.34),inset 0 0 0 1px rgba(255,255,255,.12)}
 .poster-card.selected{filter:brightness(1.15)}
@@ -158,7 +158,7 @@ body[data-theme="dark"] .poster-card.selected .poster-face{box-shadow:0 30px 85p
   .spotlight-description{display:none}
   .spotlight-copy{padding-right:8px}
   .carousel-stage{height:445px;margin-top:8px}
-  .poster-card{top:76%;width:165px;height:245px;transform:translate(-50%,-50%) translateX(calc(var(--offset)*160px)) rotateY(calc(var(--offset)*-17deg)) scale(var(--scale))}
+  .poster-card{top:67%;width:165px;height:245px;transform:translate(-50%,-50%) translateX(calc(var(--offset)*160px)) rotateY(calc(var(--offset)*-17deg)) scale(var(--scale))}
   .stats-columns{grid-template-columns:1fr;gap:20px}
   .intro-content h1{font-size:48px}
   .enter-cinema{padding:14px 20px;font-size:13px}
@@ -366,7 +366,7 @@ async function importBackup(e){
    records=valid.map(r=>({...r}));
   }else for(const r of valid){const idx=records.findIndex(x=>x.id===r.id);if(idx>=0)records[idx]={...r};else records.push({...r});}
   await saveAll();
-  if(data.settings&&typeof data.settings==='object')for(const key of ['theme','sort','lastYear'])if(data.settings[key]!==undefined)await saveSetting(key,data.settings[key]);
+  if(data.settings&&typeof data.settings==='object')for(const key of ['theme','sound','sort','lastYear'])if(data.settings[key]!==undefined)await saveSetting(key,data.settings[key]);
   if(!records.some(r=>Number(r.watchedYear)===Number(currentYear)))currentYear=Number(records[0]?.watchedYear)||new Date().getFullYear();
   selectedIndex=0;view='year';searchValue='';selectedCategory='全部';applyTheme();syncSoundToggle();render();toast(`恢复完成 · 当前共 ${records.length} 部作品`);
  }catch(err){alert(err.message||'备份文件读取失败，当前档案未更改。')}
