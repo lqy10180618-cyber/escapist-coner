@@ -798,6 +798,26 @@ body.atlas-view{color-scheme:dark;--bg:#090b11;--bg2:#0e111a;--panel:#121622;--p
  .stats-result-head{align-items:flex-start}.stats-result-head h3{font-size:16px}
 }
 
+
+/* Fixed 15-line paper sheet: glyph baselines sit above the rule, never on it. */
+.journal-note-input{
+ height:450px!important;min-height:450px!important;max-height:450px!important;
+ resize:none!important;overflow:hidden!important;box-sizing:border-box;
+ padding:2px 13px 0!important;
+ font-size:14px!important;line-height:30px!important;
+ white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;
+ background-color:rgba(255,255,255,.10)!important;
+ background-image:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(132,100,64,.25) 29px 30px)!important;
+ background-position:0 2px!important;background-size:100% 30px!important;background-repeat:repeat-y!important;
+}
+.journal-movie-nav{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(104,76,48,.15);font-family:var(--serif);font-size:10px;color:#9a8060}
+.journal-movie-nav button{border:0;background:transparent;color:#795a3c;padding:4px 6px;font-size:10px}
+.journal-movie-nav button:hover:not(:disabled){color:#4d3825;text-decoration:underline}
+.journal-movie-nav button:disabled{opacity:.25;cursor:default}
+.journal-page-nav{gap:8px}
+.journal-page-nav span{min-width:54px;text-align:center}
+@media(max-width:850px){.journal-note-input{height:450px!important;min-height:450px!important;max-height:450px!important;overflow:hidden!important}}
+
 </style>
 </head>
 <body class="intro-active">
@@ -881,7 +901,7 @@ const demoTitles=[
 ];
 let db,records=[],settings={theme:'light',sound:false,sort:'country-year',lastYear:new Date().getFullYear()},currentYear=new Date().getFullYear(),view='year',selectedIndex=0,selectedCategory='全部',searchValue='',formPoster=null,formRating=4,reviewTarget=null,renderToken=0;
 let journalOpened=false,journalSearch='',journalOrder='oldest',journalIndex=0,journalSpreadHasBeenShown=false;
-let journalCurrentRecordId=null;
+let journalCurrentRecordId=null,journalNotePage=0,journalSaveTimer=null;
 function safeGet(key){try{return window.localStorage.getItem(key)}catch{return null}}function safeSet(key,value){try{window.localStorage.setItem(key,value)}catch{}}
 function requestPromise(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}const req=indexedDB.open('TheCornerJournal',1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('titles'))d.createObjectStore('titles',{keyPath:'id'});if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'key'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -923,16 +943,12 @@ function buildStats(list){return {count:list.length,minutes:list.reduce((a,r)=>a
 function matchesSearch(r,q){const needle=String(q||'').trim().toLocaleLowerCase();if(!needle)return true;const hay=[r.title,r.country,r.category,r.releaseYear,r.watchedYear,...(Array.isArray(r.tags)?r.tags:[])].join(' ').toLocaleLowerCase();return hay.includes(needle)}
 
 let journalFlipBusy=false;
-async function turnJournalPage(direction){
+async function turnJournalRecord(direction){
  if(journalFlipBusy)return;
  const list=journalRecords(),nextIndex=journalIndex+(direction>0?1:-1);
  if(nextIndex<0||nextIndex>=list.length)return;
- const current=list[journalIndex],target=list[nextIndex],note=$('journalNoteInput');
- if(note&&current){
-  current.review=note.value;
-  current.reviewUpdated=new Date().toISOString();
-  await saveRecord(current);
- }
+ const current=list[journalIndex],target=list[nextIndex];
+ await saveJournalDraft();
  const spread=document.querySelector('.journal-book-spread');
  if(!spread){journalIndex=nextIndex;render();return}
  journalFlipBusy=true;
@@ -975,7 +991,7 @@ async function turnJournalPage(direction){
  spread.appendChild(leaf);
  requestAnimationFrame(()=>leaf.classList.add('journal-turn-running'));
  let finished=false;
- const finishTurn=()=>{if(finished)return;finished=true;journalIndex=nextIndex;journalFlipBusy=false;render()};
+ const finishTurn=()=>{if(finished)return;finished=true;journalIndex=nextIndex;journalNotePage=0;journalFlipBusy=false;render()};
  leaf.addEventListener('animationend',e=>{if(e.target===leaf)finishTurn()},{once:true});
  setTimeout(finishTurn,980);
 }
@@ -1002,13 +1018,85 @@ function journalDate(r){
  const d=new Date(value);
  return Number.isNaN(d.getTime())?'记录时间未保存':d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
 }
-function renderJournalResultArea(){
- const area=$('journalDynamicResults');
- if(!area)return;
+
+function journalNoteAvailableWidth(area){
+ const width=area?.getBoundingClientRect().width||document.querySelector('.journal-workspace')?.getBoundingClientRect().width||900;
+ const pageWidth=width>850?(width-22)/2:width;
+ const pagePad=window.innerWidth<=560?18:Math.min(38,Math.max(20,width*.03));
+ return Math.max(120,pageWidth-pagePad*2-30);
+}
+function journalReviewPageRanges(text,width){
+ const value=String(text??'');
+ if(!value)return [{start:0,end:0}];
+ const canvas=journalReviewPageRanges.canvas||(journalReviewPageRanges.canvas=document.createElement('canvas'));
+ const ctx=canvas.getContext('2d');
+ ctx.font='14px "Songti SC","Noto Serif CJK SC","STSong",SimSun,Georgia,serif';
+ const chars=Array.from(value),lines=[];
+ let lineStart=0,lineWidth=0,offset=0;
+ for(const ch of chars){
+  const nextOffset=offset+ch.length;
+  if(ch==='\n'||ch==='\r'){
+   lines.push({start:lineStart,end:nextOffset});
+   lineStart=nextOffset;lineWidth=0;offset=nextOffset;continue;
+  }
+  const charWidth=ctx.measureText(ch).width;
+  if(lineWidth>0&&lineWidth+charWidth>width){
+   lines.push({start:lineStart,end:offset});
+   lineStart=offset;lineWidth=0;
+  }
+  lineWidth+=charWidth;offset=nextOffset;
+ }
+ if(lineStart<value.length||!lines.length||value.endsWith('\n')||value.endsWith('\r'))lines.push({start:lineStart,end:value.length});
+ const pages=[];
+ for(let i=0;i<lines.length;i+=15)pages.push({start:lines[i].start,end:lines[Math.min(i+14,lines.length-1)].end});
+ return pages.length?pages:[{start:0,end:0}];
+}
+function journalPageForOffset(ranges,offset){
+ for(let i=0;i<ranges.length;i++)if(offset<ranges[i].end||i===ranges.length-1)return i;
+ return Math.max(0,ranges.length-1);
+}
+function scheduleJournalSave(record){
+ clearTimeout(journalSaveTimer);
+ journalSaveTimer=setTimeout(async()=>{
+  const latest=records.find(x=>x.id===record.id);
+  if(latest)await saveRecord(latest);
+ },450);
+}
+function handleJournalNoteInput(){
+ const note=$('journalNoteInput'),record=records.find(x=>x.id===journalCurrentRecordId);
+ if(!note||!record)return;
+ const oldText=String(record.review||'');
+ const ranges=journalReviewPageRanges(oldText,journalNoteAvailableWidth($('journalDynamicResults')));
+ const range=ranges[journalNotePage]||ranges[ranges.length-1];
+ const localCursor=note.selectionStart??note.value.length;
+ const updatedText=oldText.slice(0,range.start)+note.value+oldText.slice(range.end);
+ const globalCursor=range.start+localCursor;
+ record.review=updatedText;record.reviewUpdated=new Date().toISOString();scheduleJournalSave(record);
+ const newRanges=journalReviewPageRanges(updatedText,journalNoteAvailableWidth($('journalDynamicResults')));
+ const nextPage=journalPageForOffset(newRanges,globalCursor),nextRange=newRanges[nextPage];
+ const nextChunk=updatedText.slice(nextRange.start,nextRange.end);
+ if(nextPage!==journalNotePage||nextChunk!==note.value){
+  journalNotePage=nextPage;renderJournalResultArea({focus:true,cursorOffset:globalCursor});
+ }else{
+  const indicator=$('journalPageIndicator');
+  if(indicator)indicator.textContent=(journalNotePage+1)+' / '+newRanges.length+' 页';
+ }
+}
+function renderJournalResultArea(options={}){
+ const area=$('journalDynamicResults');if(!area)return;
  const list=journalRecords();
  journalIndex=list.length?Math.max(0,Math.min(journalIndex,list.length-1)):0;
  const current=list[journalIndex]||null;
+ if((current?.id||null)!==journalCurrentRecordId)journalNotePage=0;
  journalCurrentRecordId=current?.id||null;
+ let pageRanges=[{start:0,end:0}],pageValue='',pageCount=1;
+ if(current){
+  const noteText=String(current.review||'');
+  pageRanges=journalReviewPageRanges(noteText,journalNoteAvailableWidth(area));
+  journalNotePage=Math.max(0,Math.min(journalNotePage,pageRanges.length-1));
+  pageCount=pageRanges.length;
+  const range=pageRanges[journalNotePage];pageValue=noteText.slice(range.start,range.end);
+ }
  area.innerHTML=`<div class="journal-results-line"><span>${list.length} 篇记录</span><span>${journalSearch?'搜索结果':'你的私人观影记忆'}</span></div>
  ${current?`<div class="journal-book-spread ${journalSpreadHasBeenShown?'journal-spread-settled':''}">
    <div class="journal-book-shadow"></div><div class="journal-book-binding"></div>
@@ -1033,41 +1121,39 @@ function renderJournalResultArea(){
    <article class="journal-page journal-right-page">
     <div class="journal-note-heading"><span>我的感想</span><small>PERSONAL REFLECTION</small></div>
     <div class="journal-note-intro">关于《${escapeHtml(current.title)}》</div>
-    <textarea id="journalNoteInput" class="journal-note-input" placeholder="把看完这部作品之后的感受，留在这一页……">${escapeHtml(current.review||'')}</textarea>
-    <div class="journal-note-foot"><span>不必写得完整，只需记下当时真实的自己。</span><span>${String(journalIndex*2+2).padStart(2,'0')}</span></div>
-    <div class="journal-page-actions"><button id="journalSaveNote" class="journal-save-note">保存这一页</button><div class="journal-page-nav"><button id="journalPrev" ${journalIndex===0?'disabled':''}>← 上一部</button><span>${journalIndex+1} / ${list.length}</span><button id="journalNext" ${journalIndex>=list.length-1?'disabled':''}>下一部 →</button></div></div>
+    <textarea id="journalNoteInput" class="journal-note-input" wrap="soft" spellcheck="false" placeholder="把看完这部作品之后的感受，留在这一页……">${escapeHtml(pageValue)}</textarea>
+    <div class="journal-note-foot"><span>不必写得完整，只需记下当时真实的自己。</span><span>${String(journalIndex*2+2).padStart(2,'0')} · ${journalNotePage+1}/${pageCount}</span></div>
+    <div class="journal-page-actions"><button id="journalSaveNote" class="journal-save-note">保存这一页</button><div class="journal-page-nav"><button id="journalPrevPage" ${journalNotePage===0?'disabled':''}>← 上一页</button><span id="journalPageIndicator">${journalNotePage+1} / ${pageCount} 页</span><button id="journalNextPage" ${journalNotePage>=pageCount-1?'disabled':''}>下一页 →</button></div></div>
+    <div class="journal-movie-nav"><button id="journalPrevRecord" ${journalIndex===0?'disabled':''}>‹ 上一部影片</button><span>切换影片</span><button id="journalNextRecord" ${journalIndex>=list.length-1?'disabled':''}>下一部影片 ›</button></div>
    </article>
   </div>`:`<div class="journal-empty-page"><div class="journal-empty-title">${journalSearch?'没有找到匹配的影片':'这本手记还是空白的'}</div><p>${journalSearch?'试试其他影片名称、国家或感想关键词。':'添加一部作品后，就可以在这里为它留下一页感想。'}</p></div>`}
  `;
  const note=$('journalNoteInput');
  if(note){
-  const grow=()=>{note.style.height='auto';note.style.height=Math.max(360,note.scrollHeight)+'px'};
-  note.addEventListener('input',grow);
+  note.addEventListener('compositionstart',()=>{note.dataset.composing='1'});
+  note.addEventListener('compositionend',()=>{delete note.dataset.composing;handleJournalNoteInput()});
+  note.addEventListener('input',event=>{if(note.dataset.composing==='1'||event.isComposing)return;handleJournalNoteInput()});
   note.addEventListener('blur',saveJournalDraft);
-  grow();
  }
  $('journalOpenDetail')?.addEventListener('click',()=>current&&openDetail(current));
- $('journalPrev')?.addEventListener('click',()=>turnJournalPage(-1));
- $('journalNext')?.addEventListener('click',()=>turnJournalPage(1));
- $('journalSaveNote')?.addEventListener('click',async()=>{
-  const r=records.find(x=>x.id===journalCurrentRecordId);
-  if(!r)return;
-  r.review=$('journalNoteInput').value;
-  r.reviewUpdated=new Date().toISOString();
-  await saveRecord(r);
-  renderSidebar();
-  toast('这一页观影感想已保存');
- });
+ $('journalPrevPage')?.addEventListener('click',async()=>{await saveJournalDraft();journalNotePage=Math.max(0,journalNotePage-1);renderJournalResultArea()});
+ $('journalNextPage')?.addEventListener('click',async()=>{await saveJournalDraft();journalNotePage=Math.min(pageCount-1,journalNotePage+1);renderJournalResultArea()});
+ $('journalPrevRecord')?.addEventListener('click',()=>turnJournalRecord(-1));
+ $('journalNextRecord')?.addEventListener('click',()=>turnJournalRecord(1));
+ $('journalSaveNote')?.addEventListener('click',async()=>{await saveJournalDraft();toast('这一部影片的观影感想已保存')});
+ if(options.focus&&note){
+  const ranges=journalReviewPageRanges(String(current.review||''),journalNoteAvailableWidth(area));
+  const range=ranges[journalNotePage]||ranges[ranges.length-1];
+  const local=Math.max(0,Math.min(note.value.length,(options.cursorOffset??range.start)-range.start));
+  note.focus({preventScroll:true});note.setSelectionRange(local,local);
+ }
 }
 async function saveJournalDraft(){
- const note=$('journalNoteInput');
- const r=records.find(x=>x.id===journalCurrentRecordId);
- if(!note||!r||note.value===String(r.review||''))return;
- r.review=note.value;
- r.reviewUpdated=new Date().toISOString();
- await saveRecord(r);
- renderSidebar();
+ clearTimeout(journalSaveTimer);
+ const record=records.find(x=>x.id===journalCurrentRecordId);if(!record)return;
+ record.reviewUpdated=new Date().toISOString();await saveRecord(record);renderSidebar();
 }
+
 function renderJournal(root){
  if(!journalOpened){
   root.innerHTML=`<div class="journal-cover-stage">
