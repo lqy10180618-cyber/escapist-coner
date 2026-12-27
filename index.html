@@ -1511,8 +1511,17 @@ function renderAll(root){let list=sorted(records).filter(r=>(selectedCategory===
  const s=$('sortSelect');if(s)s.value=settings.sort;s?.addEventListener('change',async e=>{await saveSetting('sort',e.target.value);render()});bindPageSearch($('inlineSearch'));root.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{selectedCategory=b.dataset.cat;render()}));root.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{const r=records.find(x=>x.id===el.dataset.id);if(r)openDetail(r)}));root.querySelectorAll('[data-delete-id]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();const r=records.find(x=>x.id===b.dataset.deleteId);if(!r)return;if(!confirm(`确定删除《${r.title}》及其观后感吗？此操作无法撤销。`))return;await deleteRecord(r.id);render();toast('影音档案已删除')}));$('emptyAdd')?.addEventListener('click',()=>openForm());}
 
 function splitStatLabels(value){
- const raw=Array.isArray(value)?value:String(value??'').split(/[、，,;；|·\/]+/);
- return [...new Set(raw.map(x=>String(x).trim()).filter(Boolean))];
+ const parts=Array.isArray(value)?value:[value];
+ const labels=parts.flatMap(part=>String(part??'').normalize('NFKC').split(/[、，,;；|·\\/／\\s]+/));
+ const seen=new Set(),result=[];
+ labels.forEach(label=>{
+  const clean=String(label).trim().replace(/^#+/,'');
+  if(!clean)return;
+  const key=normalizeSearchText(clean);
+  if(!key||seen.has(key))return;
+  seen.add(key);result.push(clean);
+ });
+ return result;
 }
 function firstListedValue(value){return splitStatLabels(value)[0]||''}
 function aggregateStatRows(list,kind){
@@ -1700,12 +1709,16 @@ function initInteractiveGlobe(canvas,activeFeatures){
  if(!Array.isArray(window.ESCAPIST_GLOBE_DATA)||!window.ESCAPIST_GLOBE_DATA.length)throw new Error('地球国家轮廓数据没有加载。');
  if(!window.ESCAPIST_GLOBE_DATA.every(feature=>feature&&typeof feature.iso==='string'&&Array.isArray(feature.p)))throw new Error('地球国家边界数据格式不完整。');
  const source=Array.isArray(window.ESCAPIST_GLOBE_DATA)?window.ESCAPIST_GLOBE_DATA:[];
- const activeByIso=new Map(activeFeatures.map(f=>[f.iso,f.row]));
+ const activeByIso=new Map(activeFeatures.filter(f=>f?.row?.geo&&Number.isFinite(f.row.geo.lon)&&Number.isFinite(f.row.geo.lat)).map(f=>[f.iso,f.row]));
  const shapes=source.map(feature=>({
   feature,row:activeByIso.get(feature.iso)||null,
   polygons:(feature.p||[]).map(flat=>{const pts=[];for(let i=0;i<flat.length;i+=2)pts.push([flat[i]/10,flat[i+1]/10]);return pts})
  }));
- const dots=activeFeatures.map(feature=>({row:feature.row,lon:feature.row.geo.lon,lat:feature.row.geo.lat,count:feature.row.count}));
+ const dots=activeFeatures.flatMap(feature=>{
+  const geo=feature?.row?.geo,lon=Number(geo?.lon),lat=Number(geo?.lat);
+  if(!Number.isFinite(lon)||!Number.isFinite(lat))return [];
+  return [{row:feature.row,lon,lat,count:Number(feature.row.count)||1}];
+ });
  let width=800,height=540,dpr=1,yaw=-1.72,pitch=.13,zoom=1,dragging=false,dragMoved=false,lastX=0,lastY=0,pointerStartX=0,pointerStartY=0,screenDots=[];
  const canvasRect=()=>canvas.getBoundingClientRect();
  function resize(){
@@ -1875,7 +1888,10 @@ function renderMap(root){
  const regions=new Set(mapped.map(row=>row.geo.region));
  const allCountryRows=[...mapped,...unmapped].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'));
  const maxCount=Math.max(1,...allCountryRows.map(row=>row.count));
- const globeFeatures=(Array.isArray(window.ESCAPIST_GLOBE_DATA)?window.ESCAPIST_GLOBE_DATA:[]).map(feature=>{const row=allCountryRows.find(item=>featureMatchesCountry(feature,item.name));return row?{...feature,row}:null}).filter(Boolean);
+ const globeFeatures=(Array.isArray(window.ESCAPIST_GLOBE_DATA)?window.ESCAPIST_GLOBE_DATA:[]).map(feature=>{
+  const row=mapped.find(item=>featureMatchesCountry(feature,item.name)&&item.geo&&Number.isFinite(item.geo.lon)&&Number.isFinite(item.geo.lat));
+  return row?{...feature,row}:null;
+ }).filter(Boolean);
  const countryList=mapped.map(row=>{
   const width=(row.count/maxCount*100).toFixed(1);
   return '<button class="map-country-chip" type="button" data-map-country="'+escapeHtml(row.name)+'"><span><span>'+escapeHtml(row.name)+'</span><span class="map-country-bar"><span style="width:'+width+'%"></span></span></span><strong>'+row.count+' 部</strong></button>';
