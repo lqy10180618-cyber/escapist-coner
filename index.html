@@ -818,6 +818,17 @@ body.atlas-view{color-scheme:dark;--bg:#090b11;--bg2:#0e111a;--panel:#121622;--p
 .journal-page-nav span{min-width:54px;text-align:center}
 @media(max-width:850px){.journal-note-input{height:450px!important;min-height:450px!important;max-height:450px!important;overflow:hidden!important}}
 
+
+.globe-stage{position:relative;width:100%;height:min(64vw,650px);min-height:440px;max-height:650px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+#worldGlobeCanvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#worldGlobeCanvas.is-dragging{cursor:grabbing}
+.globe-hud{position:absolute;left:15px;right:15px;top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
+.globe-hud-label,.globe-hud-reset{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--muted);background:color-mix(in srgb,var(--panel) 82%,transparent);border:1px solid var(--line);border-radius:999px;padding:8px 11px;backdrop-filter:blur(8px)}
+.globe-hud-reset{pointer-events:auto;cursor:pointer}
+.globe-hud-reset:hover{color:var(--text);border-color:var(--accent)}
+.globe-hint{font-size:9px;color:var(--faint);text-align:center;margin:2px 0 14px;letter-spacing:.04em}
+@media(max-width:850px){.globe-stage{height:min(105vw,560px);min-height:350px}.globe-hud{left:8px;right:8px;top:8px}.globe-hud-label,.globe-hud-reset{font-size:7px;padding:7px 9px}}
+
 </style>
 </head>
 <body class="intro-active">
@@ -885,6 +896,7 @@ body.atlas-view{color-scheme:dark;--bg:#090b11;--bg2:#0e111a;--panel:#121622;--p
 <div class="modal-backdrop" id="reviewBackdrop" role="dialog" aria-modal="true" aria-label="编辑观后感"><div class="modal note-editor"><button class="modal-close" id="reviewClose" aria-label="关闭">×</button><h2 class="form-title" style="margin-bottom:7px">写下观影之后</h2><div class="form-sub">A NOTE TO YOUR FUTURE SELF</div><textarea id="reviewInput" placeholder="那些画面、台词、情绪，或只有自己才懂的瞬间……"></textarea><div class="form-foot"><small>不限字数 · 自动保存到本地档案</small><div class="form-buttons"><button class="cancel-btn" id="reviewCancel">取消</button><button class="save-btn" id="reviewSave">保存便签</button></div></div></div></div>
 <div class="toast" id="toast"></div>
 <script src="./world-atlas.js?v=2"></script>
+<script src="./world-globe.js?v=1"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -1432,6 +1444,167 @@ function featureMatchesCountry(feature,rawName){
  const featureNames=[feature.name,feature.nameEn,feature.nameZh].filter(Boolean).map(normalizeCountryName);
  return featureNames.some(name=>aliases.some(alias=>normalizeCountryName(alias)===name));
 }
+
+function initInteractiveGlobe(canvas,activeFeatures){
+ if(!canvas||!canvas.getContext)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const source=Array.isArray(window.ESCAPIST_GLOBE_DATA)?window.ESCAPIST_GLOBE_DATA:[];
+ const activeByIso=new Map(activeFeatures.map(f=>[f.iso,f.row]));
+ const shapes=source.map(feature=>({
+  feature,row:activeByIso.get(feature.iso)||null,
+  polygons:(feature.p||[]).map(flat=>{const pts=[];for(let i=0;i<flat.length;i+=2)pts.push([flat[i]/10,flat[i+1]/10]);return pts})
+ }));
+ const dots=activeFeatures.map(feature=>({row:feature.row,lon:feature.row.geo.lon,lat:feature.row.geo.lat,count:feature.row.count}));
+ let width=800,height=540,dpr=1,yaw=-1.72,pitch=.13,zoom=1,dragging=false,dragMoved=false,lastX=0,lastY=0,pointerStartX=0,pointerStartY=0,screenDots=[];
+ const canvasRect=()=>canvas.getBoundingClientRect();
+ function resize(){
+  const rect=canvasRect();width=Math.max(280,rect.width);height=Math.max(320,rect.height);
+  dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);draw();
+ }
+ function rotateVector(lon,lat){
+  const lo=lon*Math.PI/180,la=lat*Math.PI/180,cl=Math.cos(la);
+  const x=cl*Math.sin(lo),y=Math.sin(la),z=cl*Math.cos(lo);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const x1=cy*x+sy*z,z1=-sy*x+cy*z;
+  return [x1,cp*y-sp*z1,sp*y+cp*z1];
+ }
+ function project(v,cx,cy,r){return [cx+v[0]*r,cy-v[1]*r]}
+ function clipFront(vertices){
+  if(vertices.length<3)return [];
+  const output=[];
+  for(let i=0;i<vertices.length;i++){
+   const a=vertices[(i+vertices.length-1)%vertices.length],b=vertices[i];
+   const ain=a[2]>=.005,bin=b[2]>=.005;
+   if(ain!==bin){
+    const t=(.005-a[2])/(b[2]-a[2]);
+    let x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
+    const n=Math.hypot(x,y);if(n>0){x/=n;y/=n}
+    output.push([x,y,.005]);
+   }
+   if(bin)output.push(b);
+  }
+  return output;
+ }
+ function traceClippedRing(points,cx,cy,r){
+  const vertices=points.map(([lon,lat])=>rotateVector(lon,lat)),front=clipFront(vertices);
+  if(front.length<3)return false;
+  const first=project(front[0],cx,cy,r);ctx.moveTo(first[0],first[1]);
+  for(let i=1;i<front.length;i++){const p=project(front[i],cx,cy,r);ctx.lineTo(p[0],p[1])}
+  ctx.closePath();return true;
+ }
+ function drawGrid(cx,cy,r){
+  ctx.save();ctx.strokeStyle='rgba(164,174,204,.12)';ctx.lineWidth=.7;
+  for(let lat=-60;lat<=60;lat+=30){
+   ctx.beginPath();let active=false;
+   for(let lon=-180;lon<=180;lon+=3){
+    const v=rotateVector(lon,lat);
+    if(v[2]>.008){const p=project(v,cx,cy,r);if(!active){ctx.moveTo(p[0],p[1]);active=true}else ctx.lineTo(p[0],p[1])}
+    else active=false;
+   }
+   ctx.stroke();
+  }
+  for(let lon=-180;lon<180;lon+=30){
+   ctx.beginPath();let active=false;
+   for(let lat=-90;lat<=90;lat+=2){
+    const v=rotateVector(lon,lat);
+    if(v[2]>.008){const p=project(v,cx,cy,r);if(!active){ctx.moveTo(p[0],p[1]);active=true}else ctx.lineTo(p[0],p[1])}
+    else active=false;
+   }
+   ctx.stroke();
+  }
+  ctx.restore();
+ }
+ function draw(){
+  ctx.clearRect(0,0,width,height);
+  const r=Math.min(width*.39,height*.405)*zoom,cx=width/2,cy=height/2+4;
+  const halo=ctx.createRadialGradient(cx,cy,r*.78,cx,cy,r*1.18);
+  halo.addColorStop(0,'rgba(166,166,255,.07)');halo.addColorStop(1,'rgba(166,166,255,0)');
+  ctx.fillStyle=halo;ctx.beginPath();ctx.arc(cx,cy,r*1.2,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
+  const ocean=ctx.createRadialGradient(cx-r*.34,cy-r*.4,r*.05,cx,cy,r*1.08);
+  ocean.addColorStop(0,'#283047');ocean.addColorStop(.5,'#151c2c');ocean.addColorStop(1,'#080d17');
+  ctx.fillStyle=ocean;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+  drawGrid(cx,cy,r);
+  for(const shape of shapes){
+   const active=!!shape.row;ctx.beginPath();let drawn=false;
+   for(const polygon of shape.polygons)if(polygon.length>=3&&traceClippedRing(polygon,cx,cy,r))drawn=true;
+   if(drawn){
+    ctx.fillStyle=active?'rgba(166,166,255,.31)':'rgba(129,143,169,.27)';
+    ctx.strokeStyle=active?'rgba(193,190,255,.77)':'rgba(181,193,213,.26)';
+    ctx.lineWidth=active?1.05:.62;ctx.fill('evenodd');ctx.stroke();
+   }
+  }
+  const light=ctx.createRadialGradient(cx-r*.42,cy-r*.48,r*.02,cx-r*.2,cy-r*.28,r*1.04);
+  light.addColorStop(0,'rgba(255,255,255,.12)');light.addColorStop(.52,'rgba(188,195,231,.025)');light.addColorStop(1,'rgba(0,0,0,.37)');
+  ctx.fillStyle=light;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+  screenDots=[];
+  dots.forEach(dot=>{
+   const v=rotateVector(dot.lon,dot.lat);if(v[2]<=.015)return;
+   const p=project(v,cx,cy,r),rad=3.3+Math.min(5.2,Math.sqrt(dot.count)*1.12);
+   screenDots.push({x:p[0],y:p[1],r:rad,row:dot.row});
+   const glow=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rad*4);
+   glow.addColorStop(0,'rgba(196,191,255,.76)');glow.addColorStop(.33,'rgba(166,166,255,.25)');glow.addColorStop(1,'rgba(166,166,255,0)');
+   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p[0],p[1],rad*4,0,Math.PI*2);ctx.fill();
+   ctx.save();ctx.shadowColor='rgba(166,166,255,.8)';ctx.shadowBlur=13;ctx.fillStyle='#d7d3ff';
+   ctx.beginPath();ctx.arc(p[0],p[1],rad,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle='rgba(255,255,255,.83)';ctx.lineWidth=.9;ctx.stroke();ctx.restore();
+  });
+  ctx.restore();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(192,193,255,.48)';ctx.lineWidth=1.25;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx-r*.01,cy-r*.015,r*1.014,-.85,1.65);ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=4;ctx.stroke();
+ }
+ function pointInRing(lon,lat,points){
+  let inside=false;
+  for(let i=0,j=points.length-1;i<points.length;j=i++){
+   let xi=points[i][0],xj=points[j][0];
+   while(xi-lon>180)xi-=360;while(xi-lon< -180)xi+=360;
+   while(xj-lon>180)xj-=360;while(xj-lon< -180)xj+=360;
+   const yi=points[i][1],yj=points[j][1];
+   const hit=((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi+1e-12)+xi);
+   if(hit)inside=!inside;
+  }
+  return inside;
+ }
+ function geoFromScreen(x,y){
+  const r=Math.min(width*.39,height*.405)*zoom,cx=width/2,cy=height/2+4;
+  const sx=(x-cx)/r,sy=(cy-y)/r;if(sx*sx+sy*sy>1)return null;
+  const sz=Math.sqrt(Math.max(0,1-sx*sx-sy*sy));
+  const cp=Math.cos(pitch),sp=Math.sin(pitch),cyaw=Math.cos(yaw),syaw=Math.sin(yaw);
+  const y0=cp*sy+sp*sz,z1=-sp*sy+cp*sz;
+  const x0=cyaw*sx-syaw*z1,z0=syaw*sx+cyaw*z1;
+  return {lon:Math.atan2(x0,z0)*180/Math.PI,lat:Math.asin(Math.max(-1,Math.min(1,y0)))*180/Math.PI};
+ }
+ function pick(x,y){
+  let nearest=null,best=Infinity;
+  for(const dot of screenDots){const d=Math.hypot(x-dot.x,y-dot.y);if(d<Math.max(17,dot.r+8)&&d<best){best=d;nearest=dot.row}}
+  if(nearest)return nearest;
+  const geo=geoFromScreen(x,y);if(!geo)return null;
+  for(const shape of shapes){if(!shape.row)continue;for(const polygon of shape.polygons)if(pointInRing(geo.lon,geo.lat,polygon))return shape.row}
+  return null;
+ }
+ canvas.addEventListener('pointerdown',event=>{
+  dragging=true;dragMoved=false;lastX=event.clientX;lastY=event.clientY;pointerStartX=event.clientX;pointerStartY=event.clientY;
+  canvas.classList.add('is-dragging');canvas.setPointerCapture?.(event.pointerId);
+ });
+ canvas.addEventListener('pointermove',event=>{
+  if(!dragging)return;
+  const dx=event.clientX-lastX,dy=event.clientY-lastY;lastX=event.clientX;lastY=event.clientY;
+  if(Math.abs(event.clientX-pointerStartX)+Math.abs(event.clientY-pointerStartY)>3)dragMoved=true;
+  yaw+=dx*.0052;pitch=Math.max(-1.28,Math.min(1.28,pitch+dy*.0052));draw();
+ });
+ function endPointer(event){
+  if(!dragging)return;dragging=false;canvas.classList.remove('is-dragging');
+  if(!dragMoved){const rect=canvasRect(),row=pick(event.clientX-rect.left,event.clientY-rect.top);if(row)showStatResults('all','country',row.name,'mapResultPane')}
+ }
+ canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
+ canvas.addEventListener('wheel',event=>{event.preventDefault();zoom=Math.max(.82,Math.min(1.65,zoom*(event.deltaY>0?.92:1.08)));draw()},{passive:false});
+ canvas.addEventListener('dblclick',()=>{yaw=-1.72;pitch=.13;zoom=1;draw()});
+ $('globeReset')?.addEventListener('click',()=>{yaw=-1.72;pitch=.13;zoom=1;draw()});
+ if('ResizeObserver'in window){const observer=new ResizeObserver(resize);observer.observe(canvas.parentElement)}else window.addEventListener('resize',resize);
+ resize();
+}
+
 function renderMap(root){
  const countryMap=new Map();
  records.forEach(r=>{
@@ -1457,6 +1630,7 @@ function renderMap(root){
   return '<g class="world-dot" tabindex="0" role="button" aria-label="'+escapeHtml(row.name+'，'+row.count+' 部作品')+'" data-map-country="'+escapeHtml(row.name)+'"><circle class="world-dot-halo" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(Number(radius)*3.0).toFixed(1)+'"/><circle class="world-dot-glow" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(Number(radius)*2.0).toFixed(1)+'"/><circle class="world-dot-core" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+radius+'"/><circle class="world-dot-center" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.1"/><title>'+escapeHtml(row.name+' · '+row.count+' 部')+'</title></g>';
  }).join('');
  const atlas=Array.isArray(window.ESCAPIST_WORLD_ATLAS)?window.ESCAPIST_WORLD_ATLAS:[];
+ const globeFeatures=(Array.isArray(window.ESCAPIST_GLOBE_DATA)?window.ESCAPIST_GLOBE_DATA:[]).map(feature=>{const row=allCountryRows.find(item=>featureMatchesCountry(feature,item.name));return row?{...feature,row}:null}).filter(Boolean);
  const mapPaths=atlas.map(feature=>{
   const active=allCountryRows.some(row=>featureMatchesCountry(feature,row.name));
   return '<path class="atlas-country'+(active?' active':'')+'" data-atlas-name="'+escapeHtml(feature.nameEn||feature.name)+'" data-atlas-iso="'+escapeHtml(feature.iso||'')+'" d="'+feature.d+'" fill-rule="evenodd"><title>'+escapeHtml(feature.nameEn||feature.name)+'</title></path>';
@@ -1474,13 +1648,7 @@ function renderMap(root){
    '<div class="map-overview-card"><div class="map-overview-label">TITLES IN ARCHIVE</div><div class="map-overview-value">'+records.length+'</div><div class="map-overview-note">覆盖 '+regions.size+' 个地理区域 · '+escapeHtml(topRegionText)+'</div></div>'+
   '</div>'+
   '<section class="worldmap-card"><div class="worldmap-header"><div><h2 class="worldmap-title">Where the stories come from</h2><div class="worldmap-description">地图使用真实国家边界轮廓。已记录的国家会以雾紫色轻微高亮，光点表示你的观影足迹，记录越多，光点越明亮。</div></div><div class="worldmap-coordinate">MOLLWEIDE · NATURAL EARTH 1:50M<br>PERSONAL FILM ATLAS</div></div>'+
-  '<div class="worldmap-wrap"><svg class="world-map-svg" viewBox="0 0 1600 870" role="img" aria-label="Natural Earth 国家边界世界地图，根据个人观影记录显示光点">'+
-   '<defs><radialGradient id="atlasBackground"><stop offset="0" stop-color="#a6a6ff" stop-opacity=".055"/><stop offset="1" stop-color="#a6a6ff" stop-opacity="0"/></radialGradient><filter id="atlasDotGlow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="7"/></filter></defs>'+
-   '<rect x="0" y="0" width="1600" height="870" fill="url(#atlasBackground)"/>'+
-   '<g class="map-graticule"><path d="M0 217H1600M0 435H1600M0 653H1600M400 0V870M800 0V870M1200 0V870"/></g>'+
-   '<g class="atlas-countries">'+mapPaths+'</g>'+
-   '<g class="map-points">'+dots+'</g>'+
-  '</svg></div><div class="worldmap-legend"><span class="worldmap-legend-dot"></span><span>雾紫色区域：有观影记录 · 发光标记：点击查看对应影片</span></div></section>'+
+  '<div class="worldmap-wrap globe-stage"><div class="globe-hud"><span class="globe-hud-label">DRAG TO ROTATE · SCROLL TO ZOOM</span><button class="globe-hud-reset" id="globeReset" type="button">重置视角</button></div><canvas id="worldGlobeCanvas" aria-label="可旋转的三维观影地球" role="img"></canvas></div><div class="globe-hint">按住鼠标或触控拖动旋转地球 · 滚轮缩放 · 点击国家表面或光点查看对应影片</div><div class="worldmap-legend"><span class="worldmap-legend-dot"></span><span>雾紫色国家：有观影记录 · 发光标记：作品数量与位置</span></div></section>'+
   '<div class="map-detail-grid"><section class="map-list-section"><h3 class="map-list-title">观影足迹 · 国家 / 地区</h3><div class="map-country-list">'+(countryList||'<div class="stats-empty">添加作品后，国家与地区会显示在这里。</div>')+'</div></section>'+
   '<section class="map-list-section"><h3 class="map-list-title">地图说明</h3><div class="stats-footnote">地图基于 Natural Earth 1:50m 世界国家边界数据绘制。每个国家按作品记录次数计算；同一条记录填写多个国家时，会分别计入各地。光点按国家或地区的大致地理中心定位；极小岛屿及部分争议地区可能无法在全球视图中单独辨认。<br><br>当前已识别的主要区域：'+escapeHtml(topRegionText)+'。</div>'+
   (unmapped.length?'<div class="map-unmatched"><div class="map-unmatched-title">尚未匹配到地图坐标</div><div class="map-unmatched-copy">这些地区仍保留在统计和作品筛选中；补充别名映射后即可显示光点，不会被错误放置。</div><div class="map-country-list">'+unmatchedList+'</div></div>':'')+
@@ -1491,15 +1659,7 @@ function renderMap(root){
   button.addEventListener('click',selectCountry);
   if(button.tagName.toLowerCase()==='g')button.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCountry()}});
  });
- root.querySelectorAll('.atlas-country.active').forEach(path=>{
-  const feature=atlas.find(item=>(item.nameEn||item.name)===path.dataset.atlasName);
-  if(!feature)return;
-  const matched=allCountryRows.find(row=>featureMatchesCountry(feature,row.name));
-  if(!matched)return;
-  path.addEventListener('click',()=>showStatResults('all','country',matched.name,'mapResultPane'));
-  path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',matched.name+' · '+matched.count+' 部作品');
-  path.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showStatResults('all','country',matched.name,'mapResultPane')}});
- });
+ initInteractiveGlobe($('worldGlobeCanvas'),globeFeatures);
 }
 
 function openDetail(r){const backdrop=$('detailBackdrop');$('detailContent').innerHTML=`<div class="detail-layout"><div class="detail-cover">${posterHTML(r)}</div><div class="detail-content"><div class="detail-eyebrow">WATCHED IN ${r.watchedYear} · ${escapeHtml(r.category)}</div><h2 class="detail-title">${escapeHtml(r.title)}</h2><div class="detail-stars">${stars(r.rating)} <span style="font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:0">${Number(r.rating||0).toFixed(1)} / 5</span></div><div class="detail-meta"><span>出品年份 ${r.releaseYear}</span><span>${escapeHtml(r.country)}</span><span>${escapeHtml(r.category)}</span><span>${fmtDuration(r)}</span>${r.tags?.length?`<span>${r.tags.map(t=>'#'+escapeHtml(t)).join(' ')}</span>`:''}</div><div class="detail-description">这部作品被收录在你的 ${r.watchedYear} 年度档案中。<br>在这里留下当时的感受，给未来的自己保存一份观影记忆。</div><div class="review-note"><div class="note-head"><span>My Review</span><small>PERSONAL NOTE</small></div><div class="note-body ${r.review?'':'note-empty'}">${r.review?escapeHtml(r.review):'还没有写下观后感。\n点击下方按钮，把看完之后的感受留在这里。'}</div><div class="note-date">${r.reviewUpdated?new Date(r.reviewUpdated).toLocaleDateString('zh-CN'):'A NOTE FOR LATER'}</div></div><div class="detail-actions"><button class="danger-btn" id="deleteDetail">删除作品</button><button class="cancel-btn" id="editDetail">编辑资料</button><button class="small-primary" id="editReview">${r.review?'编辑观后感':'写下观后感'}</button></div></div></div>`;backdrop.classList.add('show');$('detailClose').focus();$('editDetail').addEventListener('click',()=>{closeDetail();openForm(r)});$('editReview').addEventListener('click',()=>openReview(r));$('deleteDetail').addEventListener('click',async()=>{if(!confirm(`确定从档案中删除《${r.title}》吗？`))return;await deleteRecord(r.id);closeDetail();render();toast('作品已删除')});}
