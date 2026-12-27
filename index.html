@@ -337,7 +337,7 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
  .carousel-stage{height:445px}
  .poster-card{top:51%;width:165px;height:245px;transform:translate(-50%,-50%) translateX(calc(var(--offset)*160px)) rotateY(calc(var(--offset)*-17deg)) scale(var(--scale))}
  .projector-machine{transform:translateX(-50%) scale(.68);transform-origin:bottom center;bottom:5px}
- .spotlight-beam{left:calc(50% + 41px);width:76%;bottom:52px}
+ .spotlight-beam{left:50%;width:76%;bottom:52px;clip-path:polygon(8% 0,92% 0,59% 100%,41% 100%)}
 }
 @media(prefers-reduced-motion:reduce){
  .projector-reel,.spotlight-beam,.projector-lens:after,.poster-card.selected,.spotlight-info{animation:none!important}
@@ -466,7 +466,7 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
    pointer-events:none;
    top:0;
    bottom:74px;
-   left:calc(50% + clamp(40px,4.2vw,68px));
+   left:50%;
    width:min(92%,1080px);
    transform:translateX(-50%);
    clip-path:polygon(8% 0,92% 0,59% 100%,41% 100%);
@@ -658,6 +658,20 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
  .journal-turn-running{animation:none!important}
 }
 
+
+/* After the first opening, keep the paper spread visually continuous between turns. */
+.journal-book-spread.journal-spread-settled,
+.journal-book-spread.journal-spread-settled .journal-left-page,
+.journal-book-spread.journal-spread-settled .journal-right-page{
+ animation:none!important;
+ opacity:1!important;
+ transform:none!important;
+}
+.journal-book-spread.journal-spread-settled .journal-left-page,
+.journal-book-spread.journal-spread-settled .journal-right-page{
+ backface-visibility:visible;
+}
+
 </style>
 </head>
 <body class="intro-active">
@@ -738,7 +752,7 @@ const demoTitles=[
  {id:'demo-6',title:'Night of the Lake',releaseYear:2020,country:'英国',category:'电影',rating:3,watchedYear:2024,duration:106,episodes:0,episodeDuration:0,tags:['剧情'],art:0,demo:true,review:''}
 ];
 let db,records=[],settings={theme:'light',sound:false,sort:'country-year',lastYear:new Date().getFullYear()},currentYear=new Date().getFullYear(),view='year',selectedIndex=0,selectedCategory='全部',searchValue='',formPoster=null,formRating=4,reviewTarget=null,renderToken=0;
-let journalOpened=false,journalSearch='',journalOrder='oldest',journalIndex=0;
+let journalOpened=false,journalSearch='',journalOrder='oldest',journalIndex=0,journalSpreadHasBeenShown=false;
 function safeGet(key){try{return window.localStorage.getItem(key)}catch{return null}}function safeSet(key,value){try{window.localStorage.setItem(key,value)}catch{}}
 function requestPromise(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}const req=indexedDB.open('TheCornerJournal',1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('titles'))d.createObjectStore('titles',{keyPath:'id'});if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'key'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -831,7 +845,10 @@ async function turnJournalPage(direction){
  leaf.append(front,back);
  spread.appendChild(leaf);
  requestAnimationFrame(()=>leaf.classList.add('journal-turn-running'));
- setTimeout(()=>{journalIndex=nextIndex;journalFlipBusy=false;render()},840);
+ let finished=false;
+ const finishTurn=()=>{if(finished)return;finished=true;journalIndex=nextIndex;journalFlipBusy=false;render()};
+ leaf.addEventListener('animationend',e=>{if(e.target===leaf)finishTurn()},{once:true});
+ setTimeout(finishTurn,980);
 }
 
 function journalRecords(){
@@ -865,7 +882,7 @@ function renderJournal(root){
     </div>
    </div>
   </div>`;
-  $('journalOpenButton')?.addEventListener('click',()=>{journalOpened=true;journalIndex=0;render()});
+  $('journalOpenButton')?.addEventListener('click',()=>{journalOpened=true;journalIndex=0;journalSpreadHasBeenShown=false;render()});
   return;
  }
  const list=journalRecords();
@@ -877,7 +894,7 @@ function renderJournal(root){
    <div class="journal-tools"><input id="journalSearchInput" class="journal-search" type="search" placeholder="搜索影片名称、国家或感想…" value="${escapeHtml(journalSearch)}"/><select id="journalOrderSelect" class="journal-order"><option value="oldest">按记录顺序：最早 → 最新</option><option value="newest">按记录顺序：最新 → 最早</option></select></div>
   </div>
   <div class="journal-results-line"><span>${list.length} 篇记录</span><span>${journalSearch?'搜索结果':'你的私人观影记忆'}</span></div>
-  ${current?`<div class="journal-book-spread">
+  ${current?`<div class="journal-book-spread ${journalSpreadHasBeenShown?'journal-spread-settled':''}">
    <div class="journal-book-shadow"></div><div class="journal-book-binding"></div>
    <article class="journal-page journal-left-page">
     <div class="journal-page-top"><span>ESCAPIST CONER</span><span>NO. ${String(journalIndex+1).padStart(3,'0')}</span></div>
@@ -912,11 +929,12 @@ function renderJournal(root){
  if(search)search.addEventListener('input',e=>{journalSearch=e.target.value;journalIndex=0;renderJournalDebounced()});
  const order=$('journalOrderSelect');
  if(order){order.value=journalOrder;order.addEventListener('change',e=>{journalOrder=e.target.value;journalIndex=0;render()})}
- $('journalCloseBook')?.addEventListener('click',()=>{journalOpened=false;render()});
+ $('journalCloseBook')?.addEventListener('click',()=>{journalOpened=false;journalSpreadHasBeenShown=false;render()});
  $('journalOpenDetail')?.addEventListener('click',()=>current&&openDetail(current));
  $('journalPrev')?.addEventListener('click',()=>turnJournalPage(-1));
  $('journalNext')?.addEventListener('click',()=>turnJournalPage(1));
  $('journalSaveNote')?.addEventListener('click',async()=>{const r=records.find(x=>x.id===current.id);if(!r)return;r.review=$('journalNoteInput').value;r.reviewUpdated=new Date().toISOString();await saveRecord(r);renderSidebar();toast('这一页观影感想已保存')});
+ if(current)journalSpreadHasBeenShown=true;
 }
 let journalSearchTimer;
 function renderJournalDebounced(){
@@ -992,7 +1010,7 @@ $('reviewSave').addEventListener('click',saveReview);$('reviewCancel').addEventL
 $('addBtn').addEventListener('click',()=>openForm());$('formClose').addEventListener('click',closeForm);$('formCancel').addEventListener('click',closeForm);$('detailClose').addEventListener('click',closeDetail);$('detailBackdrop').addEventListener('click',e=>{if(e.target===$('detailBackdrop'))closeDetail()});$('formBackdrop').addEventListener('click',e=>{if(e.target===$('formBackdrop'))closeForm()});$('reviewBackdrop').addEventListener('click',e=>{if(e.target===$('reviewBackdrop'))$('reviewBackdrop').classList.remove('show')});
 $('themeToggle').addEventListener('click',async()=>{settings.theme=settings.theme==='dark'?'light':'dark';await saveSetting('theme',settings.theme);applyTheme()});
 $('soundToggle').addEventListener('click',async()=>{settings.sound=settings.sound!==true;await saveSetting('sound',settings.sound);syncSoundToggle();if(settings.sound)playProjectorSound()});
-$('enterCinema').addEventListener('click',()=>{const intro=$('introCurtain');if(!intro||intro.classList.contains('opening'))return;intro.classList.add('opening');document.body.classList.remove('intro-active');setTimeout(()=>intro.remove(),1650);});$('allNav').addEventListener('click',()=>{view='all';searchValue='';selectedCategory='全部';render()});$('statsNav').addEventListener('click',()=>{view='stats';render()});$('journalNav').addEventListener('click',()=>{view='journal';journalOpened=false;journalSearch='';journalOrder='oldest';journalIndex=0;render()});$('searchToggle').addEventListener('click',()=>{view='all';render();$('inlineSearch')?.focus()});$('exportBtn').addEventListener('click',exportBackup);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',importBackup);
+$('enterCinema').addEventListener('click',()=>{const intro=$('introCurtain');if(!intro||intro.classList.contains('opening'))return;intro.classList.add('opening');document.body.classList.remove('intro-active');setTimeout(()=>intro.remove(),1650);});$('allNav').addEventListener('click',()=>{view='all';searchValue='';selectedCategory='全部';render()});$('statsNav').addEventListener('click',()=>{view='stats';render()});$('journalNav').addEventListener('click',()=>{view='journal';journalOpened=false;journalSearch='';journalOrder='oldest';journalIndex=0;journalSpreadHasBeenShown=false;render()});$('searchToggle').addEventListener('click',()=>{view='all';render();$('inlineSearch')?.focus()});$('exportBtn').addEventListener('click',exportBackup);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',importBackup);
 async function exportBackup(){
  const payload={app:'THE CORNER',backupFormat:'escapist-coner-full-backup',schemaVersion:2,exportedAt:new Date().toISOString(),appVersion:'1.1',settings:{...settings},summary:{recordCount:records.length,posterCount:records.filter(r=>typeof r.poster==='string'&&r.poster.startsWith('data:image/')).length,reviewCount:records.filter(r=>typeof r.review==='string'&&r.review.trim()).length},records:records.map(r=>({...r}))};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
