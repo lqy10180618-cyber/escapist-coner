@@ -1033,9 +1033,9 @@ function journalDate(r){
 
 function journalNoteAvailableWidth(area){
  const width=area?.getBoundingClientRect().width||document.querySelector('.journal-workspace')?.getBoundingClientRect().width||900;
- const pageWidth=width>850?(width-22)/2:width;
- const pagePad=window.innerWidth<=560?18:Math.min(38,Math.max(20,width*.03));
- return Math.max(120,pageWidth-pagePad*2-30);
+ const pageWidth=window.innerWidth>850?(width-22)/2:width;
+ const pagePad=window.innerWidth<=560?18:Math.min(38,Math.max(20,window.innerWidth*.03));
+ return Math.max(120,pageWidth-pagePad*2-36);
 }
 function journalReviewPageRanges(text,width){
  const value=String(text??'');
