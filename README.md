@@ -6,7 +6,6 @@
 
 - `index.html`：网站主体文件。将它放在 GitHub 仓库根目录，GitHub Pages 才能将其作为首页。
 - `world-globe.js`：本地 3D 地球国家轮廓数据，基于 Natural Earth 1:50m Admin 0 Countries（公有领域）；网页动态叠加个人观影国家高亮与光点。
-- `journal-cover.js`：观影手记封面使用的透明背景皮革手账照片素材。
 - `README.md`：本说明文件，不影响网站运行。
 
 ## 当前版本包含
@@ -26,12 +25,12 @@
 - 单条影音档案删除：卡片上提供删除入口，操作前会再次确认。
 - 数据备份与恢复入口（以网页内实际功能为准）。
 - 浏览器标签页使用电影场记板图标。
-- 观影手记封面采用实物皮革手账照片；观影地图采用黑色背景与蓝紫色界面，地球上的观影光点使用暖金色。
+- 观影手记封面采用 CSS 绘制的棕色复古牛皮封面，包含书脊、皮革纹理和装饰边框；观影地图采用黑色背景与蓝紫色界面，地球上的观影光点使用暖金色。
 - 桌面端和移动端自适应布局。
 
 ## GitHub Pages 部署
 
-1. 将 `index.html`、`journal-cover.js` 和 `README.md` 放在仓库根目录（不要放进子文件夹）。
+1. 将 `index.html` 和 `README.md` 放在仓库根目录（不要放进子文件夹）。
 2. 打开仓库的 **Settings → Pages**。
 3. 在 **Build and deployment** 中选择 **Deploy from a branch**。
 4. Branch 选择 `main`，目录选择 `/(root)`，保存。
@@ -45,4 +44,4 @@ GitHub Pages 只负责托管网页文件，不会自动把网页中的观影记�
 
 ## 更新网站
 
-以后更新网站时，若网页代码或手账封面素材有更新，请将新版 `index.html`、`journal-cover.js` 放在仓库根目录，提交到 `main` 分支即可。若更新 3D 地球数据，需要同时更新 `index.html` 内嵌的地图数据。`README.md` 可以一并保留或更新。
+以后更新网站时，只需将新版 `index.html` 放在仓库根目录，提交到 `main` 分支即可。若更新 3D 地球数据，需要同时更新 `index.html` 内嵌的地图数据。`README.md` 可以一并保留或更新。
