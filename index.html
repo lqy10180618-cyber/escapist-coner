@@ -706,7 +706,7 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
 .stats-empty{padding:27px 20px;border:1px dashed var(--line2);border-radius:12px;color:var(--muted);font-size:11px;text-align:center}
 
 /* Keep the complete atlas shell dark, even when the archive's global light theme is selected. */
-body.atlas-view{color-scheme:dark;--bg:#090b11;--bg2:#0e111a;--panel:#121622;--panel2:#171c2a;--line:rgba(214,221,245,.1);--line2:rgba(214,221,245,.17);--text:#eef0f7;--muted:#949bad;--faint:#60697b;--accent:#a6a6ff;--accent2:#7d83e8;--gold:#e9c37b;--shadow:0 25px 80px rgba(0,0,0,.45);background:radial-gradient(ellipse at 72% 4%,rgba(63,68,130,.18),transparent 34%),radial-gradient(ellipse at 16% 60%,rgba(30,47,84,.12),transparent 40%),var(--bg)}
+body.atlas-view{color-scheme:dark;--bg:#241310;--bg2:#321d17;--panel:#3a241b;--panel2:#4a2d22;--line:rgba(239,211,168,.14);--line2:rgba(239,211,168,.24);--text:#f3e7d0;--muted:#d0b899;--faint:#a78a6e;--accent:#e4c28b;--accent2:#a96543;--gold:#d9ad70;--shadow:0 25px 80px rgba(14,5,3,.4);background:radial-gradient(ellipse at 50% 8%,rgba(132,58,42,.30),transparent 40%),radial-gradient(ellipse at 12% 78%,rgba(155,103,60,.08),transparent 42%),var(--bg)}
 /* A separate, dark atlas view using the same indigo / graphite palette as the cinema archive. */
 .map-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
 .map-overview-card{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:17px 19px}
@@ -902,6 +902,72 @@ body.atlas-view .app-shell{background:radial-gradient(ellipse at 74% 23%,rgba(10
  .globe-top-label,.globe-bottom-label{left:8px;right:8px;font-size:7px}
 }
 
+
+/* Photographic leather journal cover, based on the supplied vintage journal. */
+.journal-cover-stage-real{
+ min-height:min(740px,calc(100vh - 170px));
+ display:grid;grid-template-columns:minmax(280px,440px) minmax(280px,420px);
+ justify-content:center;align-items:center;gap:clamp(28px,5vw,78px);
+ padding:38px 22px;perspective:1500px;
+}
+.journal-cover-product-wrap{position:relative;width:100%;max-width:440px;margin:auto;isolation:isolate;transform:perspective(1500px) rotateY(-7deg) rotateZ(-.7deg);transform-style:preserve-3d}
+.journal-cover-back-shadow{position:absolute;z-index:-1;inset:4% 1% 2% 5%;border-radius:9px 16px 17px 9px;background:linear-gradient(115deg,#170b08,#4a281d 40%,#21110d);box-shadow:0 42px 60px rgba(0,0,0,.44),inset 0 0 0 2px rgba(204,157,103,.16);transform:translate3d(13px,13px,-18px) rotateY(-2deg)}
+.journal-cover-photo-frame{position:relative;filter:drop-shadow(0 25px 23px rgba(0,0,0,.35));transform:translateZ(16px)}
+.journal-cover-photo{display:block;width:100%;height:auto;max-height:590px;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.journal-cover-engraving{
+ position:absolute;left:30%;right:13%;bottom:10.5%;min-height:37px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ border:1px solid rgba(215,174,112,.44);border-radius:2px;
+ background:linear-gradient(135deg,rgba(49,25,17,.78),rgba(91,52,31,.58));
+ color:rgba(235,203,151,.92);font-family:var(--serif);font-size:14px;letter-spacing:.19em;
+ text-shadow:0 1px 2px #1c0c07;box-shadow:inset 0 0 0 2px rgba(20,9,6,.34),0 3px 8px rgba(0,0,0,.25);
+ pointer-events:none;
+}
+.journal-cover-engraving small{font-family:var(--mono);font-size:5px;letter-spacing:.18em;color:rgba(222,190,145,.65)}
+.journal-cover-caption{max-width:410px;padding:18px 4px 18px 0;display:flex;flex-direction:column;align-items:flex-start}
+.journal-cover-caption .journal-cover-mark{font-size:8px;letter-spacing:.21em;color:var(--muted)}
+.journal-cover-caption .journal-cover-title{font-size:clamp(38px,4.4vw,54px);letter-spacing:.17em;margin:24px 0 10px;color:var(--text);text-shadow:none;filter:none}
+.journal-cover-caption .journal-cover-subtitle{font-size:14px;letter-spacing:.12em;color:var(--muted)}
+.journal-cover-caption .journal-cover-rule{width:100%;margin:28px 0 16px;background:linear-gradient(90deg,var(--gold),rgba(217,173,112,.08))}
+.journal-cover-caption .journal-cover-count{font-size:9px;letter-spacing:.13em;color:var(--muted)}
+.journal-cover-description{font-family:var(--serif);font-size:13px;line-height:2.1;color:var(--muted);margin:22px 0 26px;max-width:360px}
+.journal-cover-caption .journal-open-button{margin-top:0;padding:13px 23px;border-color:rgba(202,160,106,.55);background:linear-gradient(135deg,#75412e,#4d281d);color:#f3dfb9;box-shadow:0 8px 22px rgba(42,19,12,.24),inset 0 1px rgba(255,227,184,.10)}
+.journal-cover-caption .journal-open-button:hover{background:linear-gradient(135deg,#875039,#5d3022);box-shadow:0 10px 28px rgba(42,19,12,.35)}
+.journal-cover-caption .journal-cover-footer{margin-top:42px;padding-top:0;color:var(--faint);font-size:8px;letter-spacing:.20em}
+@media(max-width:850px){
+ .journal-cover-stage-real{grid-template-columns:minmax(0,360px);gap:12px;padding:25px 16px 40px}
+ .journal-cover-product-wrap{width:min(78%,350px)}
+ .journal-cover-caption{align-items:center;text-align:center;padding:10px 12px}
+ .journal-cover-caption .journal-cover-rule{max-width:320px}
+ .journal-cover-description{margin:15px auto 21px}
+ .journal-cover-caption .journal-cover-footer{margin-top:25px}
+}
+@media(max-width:560px){
+ .journal-cover-stage-real{min-height:unset;padding:15px 10px 30px}
+ .journal-cover-product-wrap{width:min(86%,310px)}
+ .journal-cover-caption .journal-cover-title{font-size:39px;margin-top:15px}
+ .journal-cover-engraving{min-height:29px;font-size:11px}
+}
+
+/* The atlas shares the archive's parchment / oxblood palette, not its regular card layout. */
+body.atlas-view .app-shell{background:radial-gradient(ellipse at 76% 25%,rgba(153,72,50,.15),transparent 43%),linear-gradient(115deg,#21110f,#291612 65%,#20100e)}
+body.atlas-view .atlas-globe-panel{background:radial-gradient(ellipse at 50% 54%,rgba(220,171,111,.12),transparent 49%),linear-gradient(155deg,#3b241b,#2d1914);border-color:rgba(224,190,143,.2)}
+body.atlas-view .atlas-globe-panel:before{background:linear-gradient(120deg,transparent 28%,rgba(244,214,168,.035) 50%,transparent 72%)}
+body.atlas-view .atlas-country-panel,body.atlas-view .atlas-note-panel{background:linear-gradient(145deg,#39231b,#2e1a14);border-color:rgba(224,190,143,.16)}
+body.atlas-view .atlas-country-panel .map-country-chip{background:#2b1813;border-color:rgba(224,190,143,.15);color:#d6bd9b}
+body.atlas-view .atlas-country-panel .map-country-chip strong{color:#e5c58f}
+body.atlas-view .atlas-country-panel .map-country-bar{background:#21110e}
+body.atlas-view .atlas-country-panel .map-country-bar span{background:linear-gradient(90deg,#9d5b42,#e5c58f)}
+body.atlas-view .atlas-note-divider{background:rgba(224,190,143,.18)}
+body.atlas-view .atlas-region-line{color:#e5c58f}
+body.atlas-view .atlas-live-dot{background:#e4c28b;box-shadow:0 0 10px rgba(228,194,139,.7)}
+body.atlas-view .atlas-globe-actions .globe-hud-reset{background:#4a2d22;border-color:rgba(224,190,143,.27);color:#ebd5af}
+body.atlas-view .globe-top-label,body.atlas-view .globe-bottom-label{color:#bda487}
+body.atlas-view .globe-top-label span,body.atlas-view .globe-bottom-label span{color:#edcd91}
+body.atlas-view .atlas-globe-foot{border-color:rgba(224,190,143,.16);color:#c9ae8d}
+body.atlas-view .atlas-globe-foot b{color:#f0dfc0}
+
+.atlas-globe-error{position:absolute;inset:30% 8%;display:grid;place-items:center;text-align:center;color:#f0d6a3;font-family:var(--serif);font-size:13px;line-height:1.8;pointer-events:none;background:rgba(37,18,13,.82);border:1px solid rgba(224,190,143,.2);border-radius:12px;padding:20px}
 </style>
 </head>
 <body class="intro-active">
@@ -969,6 +1035,7 @@ body.atlas-view .app-shell{background:radial-gradient(ellipse at 74% 23%,rgba(10
 </div><div class="form-foot"><small>* 必填信息。观后感可在作品详情页随时补充。</small><div class="form-buttons"><button type="button" class="cancel-btn" id="formCancel">取消</button><button type="submit" class="save-btn">保存到档案</button></div></div></form></div></div>
 <div class="modal-backdrop" id="reviewBackdrop" role="dialog" aria-modal="true" aria-label="编辑观后感"><div class="modal note-editor"><button class="modal-close" id="reviewClose" aria-label="关闭">×</button><h2 class="form-title" style="margin-bottom:7px">写下观影之后</h2><div class="form-sub">A NOTE TO YOUR FUTURE SELF</div><textarea id="reviewInput" placeholder="那些画面、台词、情绪，或只有自己才懂的瞬间……"></textarea><div class="form-foot"><small>不限字数 · 自动保存到本地档案</small><div class="form-buttons"><button class="cancel-btn" id="reviewCancel">取消</button><button class="save-btn" id="reviewSave">保存便签</button></div></div></div></div>
 <div class="toast" id="toast"></div>
+<script src="./journal-cover.js?v=1"></script>
 <script src="./world-globe.js?v=1"></script>
 <script>
 (()=>{
@@ -1253,23 +1320,26 @@ async function saveJournalDraft(){
 
 function renderJournal(root){
  if(!journalOpened){
-  root.innerHTML=`<div class="journal-cover-stage">
-   <div class="journal-leather-book">
-    <div class="journal-cover-spine"></div>
-    <div class="journal-cover-corner journal-corner-tl"></div><div class="journal-cover-corner journal-corner-br"></div>
-    <div class="journal-cover-inner">
-     <div class="journal-cover-mark">ESCAPIST CONER · PRIVATE COLLECTION</div>
-     <div class="journal-cover-ornament">✦</div>
-     <div class="journal-cover-title">观影手记</div>
-     <div class="journal-cover-subtitle">每一部影片，都值得留下自己的那一页。</div>
-     <div class="journal-cover-rule"></div>
-     <div class="journal-cover-count">${records.length} 部作品 · ${records.filter(r=>typeof r.review==='string'&&r.review.trim()).length} 篇感想</div>
-     <button class="journal-open-button" id="journalOpenButton">翻开手记 <span>→</span></button>
-     <div class="journal-cover-footer">A PRIVATE RECORD OF WHAT MOVED ME</div>
+  root.innerHTML=`<div class="journal-cover-stage journal-cover-stage-real">
+   <div class="journal-cover-product-wrap">
+    <div class="journal-cover-back-shadow"></div>
+    <div class="journal-cover-photo-frame">
+     <img class="journal-cover-photo" src="${window.ESCAPIST_JOURNAL_COVER||''}" alt="深棕色复古皮革手账，带有皮革包带与黄铜钥匙"/>
+     <div class="journal-cover-engraving">观影手记 <small>ESCAPIST CONER · PRIVATE COLLECTION</small></div>
     </div>
    </div>
+   <div class="journal-cover-caption">
+    <div class="journal-cover-mark">ESCAPIST CONER · PRIVATE COLLECTION</div>
+    <h1 class="journal-cover-title">观影手记</h1>
+    <div class="journal-cover-subtitle">把看过的故事，妥善收藏。</div>
+    <div class="journal-cover-rule"></div>
+    <div class="journal-cover-count">${records.length} 部作品 · ${records.filter(r=>typeof r.review==='string'&&r.review.trim()).length} 篇感想</div>
+    <p class="journal-cover-description">有些故事在片尾结束，有些故事会在心里停留很久。这里留给那些值得被记住的时刻。</p>
+    <button class="journal-open-button" id="journalOpenButton">解开束带 · 翻开手记 <span>→</span></button>
+    <div class="journal-cover-footer">A PRIVATE RECORD OF WHAT MOVED ME</div>
+   </div>
   </div>`;
-  $('journalOpenButton')?.addEventListener('click',()=>{journalOpened=true;journalIndex=0;journalSpreadHasBeenShown=false;render()});
+$('journalOpenButton')?.addEventListener('click',()=>{journalOpened=true;journalIndex=0;journalSpreadHasBeenShown=false;render()});
   return;
  }
  root.innerHTML=`<div class="journal-workspace">
@@ -1516,8 +1586,9 @@ function featureMatchesCountry(feature,rawName){
 }
 
 function initInteractiveGlobe(canvas,activeFeatures){
- if(!canvas||!canvas.getContext)return;
- const ctx=canvas.getContext('2d');if(!ctx)return;
+ if(!canvas||!canvas.getContext)throw new Error('浏览器不支持地球画布。');
+ const ctx=canvas.getContext('2d');if(!ctx)throw new Error('无法创建地球绘图环境。');
+ if(!Array.isArray(window.ESCAPIST_GLOBE_DATA)||!window.ESCAPIST_GLOBE_DATA.length)throw new Error('地球国家轮廓数据没有加载。');
  const source=Array.isArray(window.ESCAPIST_GLOBE_DATA)?window.ESCAPIST_GLOBE_DATA:[];
  const activeByIso=new Map(activeFeatures.map(f=>[f.iso,f.row]));
  const shapes=source.map(feature=>({
@@ -1564,7 +1635,7 @@ function initInteractiveGlobe(canvas,activeFeatures){
   ctx.closePath();return true;
  }
  function drawGrid(cx,cy,r){
-  ctx.save();ctx.strokeStyle='rgba(164,174,204,.12)';ctx.lineWidth=.7;
+  ctx.save();ctx.strokeStyle='rgba(228,197,150,.16)';ctx.lineWidth=.7;
   for(let lat=-60;lat<=60;lat+=30){
    ctx.beginPath();let active=false;
    for(let lon=-180;lon<=180;lon+=3){
@@ -1589,24 +1660,24 @@ function initInteractiveGlobe(canvas,activeFeatures){
   ctx.clearRect(0,0,width,height);
   const r=Math.min(width*.39,height*.405)*zoom,cx=width/2,cy=height/2+4;
   const halo=ctx.createRadialGradient(cx,cy,r*.78,cx,cy,r*1.18);
-  halo.addColorStop(0,'rgba(166,166,255,.07)');halo.addColorStop(1,'rgba(166,166,255,0)');
+  halo.addColorStop(0,'rgba(226,185,119,.10)');halo.addColorStop(1,'rgba(226,185,119,0)');
   ctx.fillStyle=halo;ctx.beginPath();ctx.arc(cx,cy,r*1.2,0,Math.PI*2);ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
   const ocean=ctx.createRadialGradient(cx-r*.34,cy-r*.4,r*.05,cx,cy,r*1.08);
-  ocean.addColorStop(0,'#283047');ocean.addColorStop(.5,'#151c2c');ocean.addColorStop(1,'#080d17');
+  ocean.addColorStop(0,'#67402f');ocean.addColorStop(.5,'#3b211a');ocean.addColorStop(1,'#1b100d');
   ctx.fillStyle=ocean;ctx.fillRect(cx-r,cy-r,r*2,r*2);
   drawGrid(cx,cy,r);
   for(const shape of shapes){
    const active=!!shape.row;ctx.beginPath();let drawn=false;
    for(const polygon of shape.polygons)if(polygon.length>=3&&traceClippedRing(polygon,cx,cy,r))drawn=true;
    if(drawn){
-    ctx.fillStyle=active?'rgba(166,166,255,.31)':'rgba(129,143,169,.27)';
-    ctx.strokeStyle=active?'rgba(193,190,255,.77)':'rgba(181,193,213,.26)';
+    ctx.fillStyle=active?'rgba(229,190,128,.43)':'rgba(176,139,104,.28)';
+    ctx.strokeStyle=active?'rgba(249,218,166,.86)':'rgba(212,178,133,.34)';
     ctx.lineWidth=active?1.05:.62;ctx.fill('evenodd');ctx.stroke();
    }
   }
   const light=ctx.createRadialGradient(cx-r*.42,cy-r*.48,r*.02,cx-r*.2,cy-r*.28,r*1.04);
-  light.addColorStop(0,'rgba(255,255,255,.12)');light.addColorStop(.52,'rgba(188,195,231,.025)');light.addColorStop(1,'rgba(0,0,0,.37)');
+  light.addColorStop(0,'rgba(255,226,184,.15)');light.addColorStop(.52,'rgba(220,184,136,.035)');light.addColorStop(1,'rgba(24,9,6,.42)');
   ctx.fillStyle=light;ctx.fillRect(cx-r,cy-r,r*2,r*2);
   screenDots=[];
   dots.forEach(dot=>{
@@ -1614,15 +1685,15 @@ function initInteractiveGlobe(canvas,activeFeatures){
    const p=project(v,cx,cy,r),rad=3.3+Math.min(5.2,Math.sqrt(dot.count)*1.12);
    screenDots.push({x:p[0],y:p[1],r:rad,row:dot.row});
    const glow=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rad*4);
-   glow.addColorStop(0,'rgba(196,191,255,.76)');glow.addColorStop(.33,'rgba(166,166,255,.25)');glow.addColorStop(1,'rgba(166,166,255,0)');
+   glow.addColorStop(0,'rgba(255,221,162,.82)');glow.addColorStop(.33,'rgba(229,181,112,.30)');glow.addColorStop(1,'rgba(226,185,119,0)');
    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p[0],p[1],rad*4,0,Math.PI*2);ctx.fill();
-   ctx.save();ctx.shadowColor='rgba(166,166,255,.8)';ctx.shadowBlur=13;ctx.fillStyle='#d7d3ff';
+   ctx.save();ctx.shadowColor='rgba(239,193,125,.9)';ctx.shadowBlur=13;ctx.fillStyle='#ffe2a8';
    ctx.beginPath();ctx.arc(p[0],p[1],rad,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-   ctx.strokeStyle='rgba(255,255,255,.83)';ctx.lineWidth=.9;ctx.stroke();ctx.restore();
+   ctx.strokeStyle='rgba(255,239,211,.9)';ctx.lineWidth=.9;ctx.stroke();ctx.restore();
   });
   ctx.restore();
-  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(192,193,255,.48)';ctx.lineWidth=1.25;ctx.stroke();
-  ctx.beginPath();ctx.arc(cx-r*.01,cy-r*.015,r*1.014,-.85,1.65);ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=4;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(229,191,137,.6)';ctx.lineWidth=1.25;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx-r*.01,cy-r*.015,r*1.014,-.85,1.65);ctx.strokeStyle='rgba(255,230,190,.1)';ctx.lineWidth=4;ctx.stroke();
  }
  function pointInRing(lon,lat,points){
   let inside=false;
@@ -1714,7 +1785,8 @@ function renderMap(root){
   button.addEventListener('click',selectCountry);
   if(button.tagName.toLowerCase()==='g')button.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCountry()}});
  });
- initInteractiveGlobe($('worldGlobeCanvas'),globeFeatures);
+ try{initInteractiveGlobe($('worldGlobeCanvas'),globeFeatures)}
+ catch(error){const stage=root.querySelector('.globe-stage');if(stage){const fallback=document.createElement('div');fallback.className='atlas-globe-error';fallback.textContent='3D 地球暂时无法加载：'+(error?.message||'请刷新页面重试');stage.appendChild(fallback)}}
 }
 
 function openDetail(r){const backdrop=$('detailBackdrop');$('detailContent').innerHTML=`<div class="detail-layout"><div class="detail-cover">${posterHTML(r)}</div><div class="detail-content"><div class="detail-eyebrow">WATCHED IN ${r.watchedYear} · ${escapeHtml(r.category)}</div><h2 class="detail-title">${escapeHtml(r.title)}</h2><div class="detail-stars">${stars(r.rating)} <span style="font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:0">${Number(r.rating||0).toFixed(1)} / 5</span></div><div class="detail-meta"><span>出品年份 ${r.releaseYear}</span><span>${escapeHtml(r.country)}</span><span>${escapeHtml(r.category)}</span><span>${fmtDuration(r)}</span>${r.tags?.length?`<span>${r.tags.map(t=>'#'+escapeHtml(t)).join(' ')}</span>`:''}</div><div class="detail-description">这部作品被收录在你的 ${r.watchedYear} 年度档案中。<br>在这里留下当时的感受，给未来的自己保存一份观影记忆。</div><div class="review-note"><div class="note-head"><span>My Review</span><small>PERSONAL NOTE</small></div><div class="note-body ${r.review?'':'note-empty'}">${r.review?escapeHtml(r.review):'还没有写下观后感。\n点击下方按钮，把看完之后的感受留在这里。'}</div><div class="note-date">${r.reviewUpdated?new Date(r.reviewUpdated).toLocaleDateString('zh-CN'):'A NOTE FOR LATER'}</div></div><div class="detail-actions"><button class="danger-btn" id="deleteDetail">删除作品</button><button class="cancel-btn" id="editDetail">编辑资料</button><button class="small-primary" id="editReview">${r.review?'编辑观后感':'写下观后感'}</button></div></div></div>`;backdrop.classList.add('show');$('detailClose').focus();$('editDetail').addEventListener('click',()=>{closeDetail();openForm(r)});$('editReview').addEventListener('click',()=>openReview(r));$('deleteDetail').addEventListener('click',async()=>{if(!confirm(`确定从档案中删除《${r.title}》吗？`))return;await deleteRecord(r.id);closeDetail();render();toast('作品已删除')});}
