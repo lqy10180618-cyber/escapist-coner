@@ -618,7 +618,7 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
  content:"";position:absolute;top:0;bottom:0;width:32px;pointer-events:none;
  background:linear-gradient(90deg,rgba(73,46,25,.18),transparent);
 }
-.journal-turn-next .journal-turn-face:after{right:0;transform:scaleX(-1)}
+.journal-turn-leaf.turn-next .journal-turn-face:after{right:0;transform:scaleX(-1)}
 .journal-turn-prev .journal-turn-face:after{left:0}
 .journal-turn-face.back{transform:rotateY(180deg);background:
  repeating-linear-gradient(0deg,rgba(123,91,55,.055) 0 1px,transparent 1px 31px),
@@ -649,7 +649,9 @@ body[data-theme="light"] .projector-machine{filter:drop-shadow(0 8px 13px rgba(0
   100%{transform:rotateY(180deg);filter:brightness(1)}
 }
 @media(max-width:850px){
- .journal-turn-leaf{display:none}
+ .journal-turn-leaf{display:block;left:0;width:100%;z-index:30}
+ .journal-turn-leaf.turn-next{transform-origin:left center}
+ .journal-turn-leaf.turn-prev{transform-origin:right center}
  .journal-book-spread{overflow:visible}
 }
 @media(prefers-reduced-motion:reduce){
