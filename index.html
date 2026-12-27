@@ -1734,6 +1734,7 @@ $('titleForm').addEventListener('submit',async e=>{
   duration:Number($('durationInput').value)||0,episodes:Number($('episodesInput').value)||0,episodeDuration:Number($('episodeDurationInput').value)||0,
   tags:$('tagsInput').value.split(/[，,、]/).map(x=>x.trim()).filter(Boolean),poster:formPoster,review:old?.review||'',
   demo:false,createdAt:old?.createdAt||now,updatedAt:now};
+ if(old&&String(old.review||'').trim()&&!old.reviewCreatedAt)rec.reviewCreatedAt=old.reviewUpdated||old.updatedAt||old.createdAt||now;
  setReviewText(rec,$('recordReviewInput').value);
  await saveRecord(rec);closeForm();currentYear=watched;view='year';searchValue='';selectedCategory='全部';
  selectedIndex=sorted(yearRecords(currentYear)).findIndex(x=>x.id===id);
